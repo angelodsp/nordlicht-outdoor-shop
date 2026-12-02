@@ -36,6 +36,8 @@ Kurz und freundlich, Kunden mit „du“ ansprechen.
 - Produktseiten: `website/produkte/`
 - Warenkorb: `website/warenkorb.html`
 - Favicon: `website/icons/` (SVG als Vorlage, PNGs daraus erzeugt; auf jeder Seite im `<head>` eingebunden)
+- Datenmodell: `datenmodell.md` (Plan für die Datenbank: Tabellen, Spalten, Schlüssel, ER-Diagramm)
+- Doku: `doku/datenmodell.html` (Datenmodell als Übersicht für Onboarding, externe Entwickler und Partner; gehört nicht zur Website)
 
 ## Mehrere Seiten
 - Dateinamen klein, mit Bindestrich, Umlaute ausgeschrieben (ä → ae, ö → oe, ü → ue, ß → ss), keine Sonderzeichen. Beispiel: `trekkingstoecke-skarv.html`.
@@ -55,6 +57,14 @@ Kurz und freundlich, Kunden mit „du“ ansprechen.
 - Rückmeldungen über die gemeinsame Meldung mit `role="status"`, damit Screenreader sie ansagen.
 - Keine zusätzlichen Pakete oder Bibliotheken.
 - Die Demo-Bestellung sendet nie Daten, sie zeigt nur eine Bestätigung und leert den Warenkorb.
+
+## Datenmodell
+- Änderungen am Datenmodell kommen zuerst in `datenmodell.md`, dann in die Datenbank. Danach `doku/datenmodell.html` anpassen.
+- Namen von Tabellen und Spalten klein, ohne Leerzeichen und Umlaute, Wörter mit Unterstrich (z. B. `price_cents`).
+- Geld in Cent als ganze Zahl, Zeitpunkte mit Zeitzone (`timestamptz`), Postleitzahlen als Text.
+- Normalisiert bis zur 3. Normalform: atomare Werte (z. B. Vor- und Nachname getrennt), jede Information an einer Stelle. Ausnahme mit Absicht: Werte, die beim Kauf galten (Preis, Versand, Summe), werden in der Bestellung festgehalten.
+- Keine Passwörter in eigenen Tabellen; Konten verwaltet ab morgen der Login-Dienst.
+- Nur erfundene Beispieldaten, E-Mail-Adressen mit `example.org`.
 
 ## Sicherheit
 API-Schlüssel, Passwörter und Zugangsdaten nie in den Code, sondern nur in eine `.env`-Datei, die in `.gitignore` steht.
