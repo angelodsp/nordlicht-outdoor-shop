@@ -196,6 +196,11 @@ h2 { margin: 0; color: var(--nachtblau); font-size: clamp(2rem, 3.8vw, 3rem); li
 .meldung { position: fixed; left: 50%; bottom: 24px; z-index: 60; max-width: min(560px, calc(100% - 32px)); padding: 14px 24px; border-radius: 18px; background: var(--nachtblau); color: var(--weiss); font-weight: 600; text-align: center; box-shadow: 0 18px 40px rgba(14,35,57,.35); opacity: 0; transform: translate(-50%, 16px); pointer-events: none; transition: opacity .25s, transform .25s; }
 .meldung.sichtbar { opacity: 1; transform: translate(-50%, 0); }
 
+/* Datenbank antwortet nicht oder Produkt nicht erhältlich (wird von app.js erzeugt) */
+.btn:disabled, .btn:disabled:hover { background: #6B6B6B; color: var(--weiss); transform: none; box-shadow: none; cursor: not-allowed; }
+.db-hinweis { margin: 24px 0 0; max-width: 62ch; padding: 14px 18px; border-left: 4px solid var(--nachtblau); border-radius: 12px; background: var(--tint); color: var(--nacht-tief); font-weight: 600; }
+#produkte .db-hinweis { margin: 0 0 24px; }
+
 /* Warenkorb-Seite */
 .warenkorb h1 { margin: 28px 0 32px; color: var(--nachtblau); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; }
 .warenkorb h1:focus { outline: none; }

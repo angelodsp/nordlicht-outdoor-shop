@@ -190,6 +190,189 @@
     }, 50);
   }
 
+  // ---- Produktdaten aus der Datenbank (Start- und Produktseiten) ----------
+  // Name, Preis, Kurztext und technische Daten kommen aus der Tabelle products,
+  // nur aktive Produkte. Die Werte im HTML bleiben als Vorlage stehen, bis die
+  // Datenbank antwortet. So lange legt "In den Warenkorb" nichts hinein.
+  // Antwortet sie nicht, bleibt der Button gesperrt und ein Hinweis erscheint.
+  // Alles aus der Datenbank wird geprüft und nur mit textContent angezeigt.
+
+  var produkte = Array.prototype.slice.call(document.querySelectorAll('[data-product]'));
+  var WARTEZEIT_MS = 8000;
+  var TEXT_FEHLER = 'Die Produktdaten lassen sich gerade nicht laden. Darum kannst du im Moment nichts in den Warenkorb legen. Versuch es bitte später noch einmal.';
+  var TEXT_NICHT_DA = 'Dieses Produkt gibt es gerade nicht. Schau dir gern unsere anderen Produkte an.';
+
+  // 8990 -> "89.90" (Format von data-price), ohne Kommazahl-Rechnung.
+  function centAlsText(cent) {
+    return Math.floor(cent / 100) + '.' + String(cent % 100).padStart(2, '0');
+  }
+
+  // Zustand der Buttons: "wartet" (sichtbar normal, legt aber nichts hinein),
+  // "bereit" oder "gesperrt" (disabled).
+  function buttonsSetzen(produkt, zustand) {
+    produkt.querySelectorAll('[data-add-to-cart]').forEach(function (b) {
+      b.disabled = zustand === 'gesperrt';
+      if (zustand === 'wartet') {
+        b.setAttribute('aria-disabled', 'true');
+      } else {
+        b.removeAttribute('aria-disabled');
+      }
+    });
+  }
+
+  function istGueltigesProdukt(p) {
+    return p !== null && typeof p === 'object' &&
+      typeof p.id === 'string' &&
+      typeof p.name === 'string' && p.name.trim() !== '' &&
+      Number.isInteger(p.price_cents) && p.price_cents >= 0 &&
+      (p.description === null || typeof p.description === 'string') &&
+      p.details !== null && typeof p.details === 'object' && !Array.isArray(p.details);
+  }
+
+  // Technische Daten: Die Zeilen im HTML geben die Reihenfolge vor, die Werte
+  // kommen aus der Datenbank. Zeilen, die es dort nicht gibt, fallen weg;
+  // neue Angaben aus der Datenbank kommen ans Ende.
+  function datenZeigen(details) {
+    var tabelle = document.querySelector('table.daten');
+    if (!tabelle) return;
+
+    var neu = Object.keys(details).filter(function (name) {
+      var wert = details[name];
+      return typeof wert === 'string' || typeof wert === 'number';
+    });
+
+    Array.prototype.slice.call(tabelle.rows).forEach(function (zeile) {
+      var th = zeile.querySelector('th');
+      var td = zeile.querySelector('td');
+      if (!th || !td) return;
+      var name = th.textContent.trim();
+      var stelle = neu.indexOf(name);
+      if (stelle === -1) {
+        zeile.remove();
+      } else {
+        td.textContent = String(details[name]);
+        neu.splice(stelle, 1);
+      }
+    });
+
+    var koerper = tabelle.tBodies[0] || tabelle.appendChild(document.createElement('tbody'));
+    neu.forEach(function (name) {
+      var zeile = document.createElement('tr');
+      var th = element('th', '', name);
+      th.scope = 'row';
+      zeile.appendChild(th);
+      zeile.appendChild(element('td', '', String(details[name])));
+      koerper.appendChild(zeile);
+    });
+
+    var abschnitt = tabelle.closest('section');
+    if (abschnitt) abschnitt.hidden = tabelle.rows.length === 0;
+  }
+
+  function produktZeigen(el, p) {
+    el.dataset.name = p.name;
+    el.dataset.price = centAlsText(p.price_cents);
+
+    var titel = el.querySelector('h1, h3 a');
+    if (titel) titel.textContent = p.name;
+
+    var preis = el.querySelector('.price');
+    if (preis && preis.firstChild && preis.firstChild.nodeType === Node.TEXT_NODE) {
+      preis.firstChild.nodeValue = formatEuro(p.price_cents);
+    }
+
+    // Nur auf der Produktseite: Brotkrumen, Kurztext und technische Daten.
+    if (el.classList.contains('produkt')) {
+      var krume = document.querySelector('.brotkrumen [aria-current="page"]');
+      if (krume) krume.textContent = p.name;
+      var kurz = el.querySelector('.kurz');
+      if (kurz && p.description) kurz.textContent = p.description;
+      datenZeigen(p.details);
+    }
+  }
+
+  // Hinweis vor den Produkten (Startseite) oder vor dem Button (Produktseite).
+  function hinweisEinfuegen(vor, text) {
+    var hinweis = element('p', 'db-hinweis', text);
+    vor.parentNode.insertBefore(hinweis, vor);
+  }
+
+  // Inaktiv oder nicht in der Datenbank: Auf der Startseite verschwindet die
+  // Karte, auf der Produktseite bleibt der Button mit Hinweis gesperrt.
+  function nichtErhaeltlich(el) {
+    buttonsSetzen(el, 'gesperrt');
+    if (el.classList.contains('card')) {
+      (el.closest('li') || el).hidden = true;
+    } else {
+      var button = el.querySelector('[data-add-to-cart]');
+      if (button) hinweisEinfuegen(button, TEXT_NICHT_DA);
+    }
+  }
+
+  function ladenFehlgeschlagen() {
+    produkte.forEach(function (el) { buttonsSetzen(el, 'gesperrt'); });
+    var vor = document.querySelector('#produkte .grid') ||
+      document.querySelector('.produkt [data-add-to-cart]');
+    if (vor) hinweisEinfuegen(vor, TEXT_FEHLER);
+    melden(TEXT_FEHLER);
+  }
+
+  function produkteLaden() {
+    if (produkte.length === 0) return;
+    produkte.forEach(function (el) { buttonsSetzen(el, 'wartet'); });
+
+    var config = window.NORDLICHT_SUPABASE;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function' ||
+        !config || typeof config.url !== 'string' || typeof config.publishableKey !== 'string') {
+      ladenFehlgeschlagen();
+      return;
+    }
+
+    var client;
+    try {
+      // Noch kein Login: keine Sitzung speichern, nichts im localStorage ablegen.
+      client = window.supabase.createClient(config.url, config.publishableKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+    } catch (e) {
+      ladenFehlgeschlagen();
+      return;
+    }
+
+    var ids = produkte.map(function (el) { return el.dataset.id; });
+    var abbruch = new AbortController();
+    var timer = setTimeout(function () { abbruch.abort(); }, WARTEZEIT_MS);
+
+    client.from('products')
+      .select('id, name, price_cents, description, details')
+      .eq('active', true)
+      .in('id', ids)
+      .abortSignal(abbruch.signal)
+      .then(function (antwort) {
+        clearTimeout(timer);
+        if (antwort.error || !Array.isArray(antwort.data)) {
+          ladenFehlgeschlagen();
+          return;
+        }
+        var nachId = {};
+        antwort.data.forEach(function (p) {
+          if (istGueltigesProdukt(p)) nachId[p.id] = p;
+        });
+        produkte.forEach(function (el) {
+          var p = nachId[el.dataset.id];
+          if (p) {
+            produktZeigen(el, p);
+            buttonsSetzen(el, 'bereit');
+          } else {
+            nichtErhaeltlich(el);
+          }
+        });
+      }, function () {
+        clearTimeout(timer);
+        ladenFehlgeschlagen();
+      });
+  }
+
   // ---- In den Warenkorb (Start- und Produktseiten) ------------------------
 
   document.addEventListener('click', function (event) {
@@ -197,6 +380,12 @@
     if (!button) return;
     var produkt = button.closest('[data-product]');
     if (!produkt) return;
+
+    // Preise sind noch nicht aus der Datenbank bestätigt.
+    if (button.getAttribute('aria-disabled') === 'true') {
+      melden('Einen Moment bitte, die Preise werden noch geladen.');
+      return;
+    }
 
     var id = produkt.dataset.id;
     var name = produkt.dataset.name;
@@ -331,4 +520,5 @@
   }
 
   zaehlerAktualisieren();
+  produkteLaden();
 })();
