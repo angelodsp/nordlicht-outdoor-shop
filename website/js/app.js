@@ -190,6 +190,15 @@
     }, 50);
   }
 
+  // Auch tracking.js meldet über diese gemeinsame Meldung (Entscheidung im Banner).
+  window.nordlichtMelden = melden;
+
+  // Statistik: alles Weitere (Einwilligung, Admin, Senden) regelt js/tracking.js.
+  // Fehlt die Datei oder geht etwas schief, läuft der Shop trotzdem weiter.
+  function zaehlen(name, angaben) {
+    if (window.nordlichtTracking) window.nordlichtTracking.ereignis(name, angaben);
+  }
+
   // ---- Produktdaten aus der Datenbank (Start- und Produktseiten) ----------
   // Name, Preis, Kurztext und technische Daten kommen aus der Tabelle products,
   // nur aktive Produkte. Die Werte im HTML bleiben als Vorlage stehen, bis die
@@ -321,20 +330,9 @@
     if (produkte.length === 0) return;
     produkte.forEach(function (el) { buttonsSetzen(el, 'wartet'); });
 
-    var config = window.NORDLICHT_SUPABASE;
-    if (!window.supabase || typeof window.supabase.createClient !== 'function' ||
-        !config || typeof config.url !== 'string' || typeof config.publishableKey !== 'string') {
-      ladenFehlgeschlagen();
-      return;
-    }
-
-    var client;
-    try {
-      // Noch kein Login: keine Sitzung speichern, nichts im localStorage ablegen.
-      client = window.supabase.createClient(config.url, config.publishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-      });
-    } catch (e) {
+    // Der gemeinsame Client aus js/supabase-client.js.
+    var client = window.nordlichtDb;
+    if (!client) {
       ladenFehlgeschlagen();
       return;
     }
@@ -363,6 +361,10 @@
           if (p) {
             produktZeigen(el, p);
             buttonsSetzen(el, 'bereit');
+            // Produktansicht erst, wenn die Datenbank das Produkt bestätigt hat.
+            if (el.classList.contains('produkt')) {
+              zaehlen('view_item', { product_id: p.id, value_cents: p.price_cents });
+            }
           } else {
             nichtErhaeltlich(el);
           }
@@ -393,6 +395,7 @@
     if (!id || !name || preisCent === null) return;
 
     hinzufuegen(id, name, preisCent);
+    zaehlen('add_to_cart', { product_id: id, value_cents: preisCent });
     zaehlerAktualisieren();
     melden(name + ' liegt jetzt in deinem Warenkorb.');
   });
@@ -484,6 +487,7 @@
     var hinweis = seite.querySelector('[data-cart-nojs]');
     if (hinweis) hinweis.hidden = true;
     seiteZeichnen();
+    zaehlen('view_cart', { value_cents: gesamtCent() });
 
     seite.querySelector('[data-cart-list]').addEventListener('click', function (event) {
       var b = event.target.closest('[data-action]');
@@ -495,7 +499,11 @@
 
       if (aktion === 'plus') mengeAendern(id, 1);
       if (aktion === 'minus') mengeAendern(id, -1);
-      if (aktion === 'entfernen') entfernen(id);
+      if (aktion === 'entfernen') {
+        // Wert der ganzen Position, bevor sie verschwindet. Plus und Minus zählen nicht.
+        zaehlen('remove_from_cart', { product_id: id, value_cents: a.preisCent * a.menge });
+        entfernen(id);
+      }
 
       seiteZeichnen();
       zaehlerAktualisieren();
@@ -510,6 +518,8 @@
 
     // Demo-Bestellung: sendet nichts, leert nur den Warenkorb.
     seite.querySelector('[data-cart-order]').addEventListener('click', function () {
+      // Warenwert vor dem Leeren, ohne Versand, ohne Bestellnummer.
+      zaehlen('purchase', { value_cents: gesamtCent() });
       leeren();
       var fertig = seite.querySelector('[data-cart-done]');
       fertig.hidden = false;

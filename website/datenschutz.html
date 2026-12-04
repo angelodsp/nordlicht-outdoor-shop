@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://dbqjascrxnsashmkockd.supabase.co">
+<meta name="description" content="Datenschutz bei Nordlicht Outdoor: was der Demo-Shop speichert, die Statistik mit Einwilligung und wie du widerrufst.">
+<title>Datenschutz – Nordlicht Outdoor</title>
+<!-- Nordlicht Outdoor · Datenschutzerklärung (Platzhalter, als Demo gekennzeichnet). Der Button data-consent-open öffnet das Einwilligungsbanner aus js/tracking.js. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="js/vendor/supabase-2.120.0.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/supabase-client.js" defer></script>
+<script src="js/tracking.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<div class="demo" role="note">Demo-Shop: keine echten Bestellungen</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Nordlicht Outdoor, Startseite"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 27 12 9l6 10 4-6 8 14z"/><path d="M6 6c4 3 8 3 12 0" stroke="#8FE3C8"/></svg>Nordlicht Outdoor</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="hauptnav" hidden>Menü</button>
+    <nav id="hauptnav" aria-label="Hauptnavigation" data-nav>
+      <ul>
+        <li><a href="index.html#produkte">Produkte</a></li>
+        <li><a href="index.html#packliste">Packliste</a></li>
+        <li><a href="index.html#ueber-uns">Über uns</a></li>
+        <li><a href="index.html#service">Service</a></li>
+        <li><a href="anmelden.html" data-account-link>Anmelden</a></li>
+      </ul>
+    </nav>
+    <a class="cart" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span class="cart-text">Warenkorb</span><span class="cart-count" data-cart-count>0</span></a>
+  </div>
+</header>
+
+<main id="inhalt">
+  <div class="wrap">
+    <nav class="brotkrumen" aria-label="Brotkrumen">
+      <ol>
+        <li><a href="index.html">Startseite</a></li>
+        <li aria-current="page">Datenschutz</li>
+      </ol>
+    </nav>
+
+    <section class="konto rechtstext" aria-labelledby="seiten-titel">
+      <h1 id="seiten-titel">Datenschutzerklärung</h1>
+      <p class="konto-hinweis">Demo: Nordlicht Outdoor ist ein Demo-Shop für einen Kurs. Diese Seite ist ein Platzhalter, keine geprüfte Datenschutzerklärung. Sie zeigt, was der Shop speichert und warum.</p>
+
+      <h2>Verantwortlich</h2>
+      <p>Platzhalter: Name und Anschrift des Shops, Kontakt per E-Mail.</p>
+
+      <h2 id="statistik">Statistik</h2>
+      <p><strong>Was wir zählen:</strong> Mit deiner Einwilligung zählen wir sechs Ereignisse: welche Seite du aufrufst, welches Produkt du ansiehst, was du in den Warenkorb legst oder daraus entfernst, wann du den Warenkorb ansiehst und ob du die Demo-Bestellung abschickst. Dazu speichern wir die Artikelnummer, den Wert in Cent, eine zufällige Sitzungsnummer und die Uhrzeit.</p>
+      <p><strong>Was wir nicht speichern:</strong> keinen Namen, keine E-Mail-Adresse, keine Anschrift, keine IP-Adresse, keine Konto-Nummer, keine Eingaben aus Formularen und keine Bestellnummer. Die Sitzungsnummer wechselt nach 30 Minuten ohne Aktivität.</p>
+      <p><strong>Wozu:</strong> Wir wollen sehen, wie der Shop genutzt wird und wo Besucher abbrechen, damit wir ihn verbessern können.</p>
+      <p><strong>Grundlage:</strong> deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 Abs. 1 TDDDG). Ohne dein Ja wird nichts gezählt und nichts gesendet.</p>
+      <p><strong>Wo:</strong> in unserer Datenbank bei Supabase, Rechenzentrum in Frankfurt am Main (EU). Supabase verarbeitet die Daten in unserem Auftrag (Auftragsverarbeiter). Nur wir sehen sie.</p>
+      <p><strong>Wie lange:</strong> 30 Tage. Danach löscht die Datenbank sie automatisch.</p>
+      <p><strong>Widerruf:</strong> jederzeit unten auf jeder Seite unter „Datenschutz-Einstellungen“ mit „Ablehnen“. Ab dann wird nichts mehr gesendet, und die Sitzungsnummer wird aus deinem Browser gelöscht.</p>
+      <p><button class="btn zweit" type="button" data-consent-open hidden>Datenschutz-Einstellungen öffnen</button></p>
+
+      <h2>Was in deinem Browser liegt</h2>
+      <p>Diese Einträge im Speicher deines Browsers (localStorage) braucht der Shop, damit er funktioniert. Dafür ist keine Einwilligung nötig, und sie gehen nicht in die Statistik.</p>
+      <div class="tabelle-rahmen">
+        <table class="tabelle">
+          <caption class="sr-only">Einträge im Speicher deines Browsers</caption>
+          <thead><tr><th scope="col">Eintrag</th><th scope="col">Inhalt</th><th scope="col">Wann</th></tr></thead>
+          <tbody>
+            <tr><td><code>nordlicht-warenkorb</code></td><td>Artikel im Warenkorb: Artikelnummer, Name, Preis, Menge</td><td>ab dem ersten Hineinlegen; gelöscht, wenn der Warenkorb leer ist</td></tr>
+            <tr><td><code>sb-…-auth-token</code></td><td>deine Anmeldung</td><td>nur, wenn du dich anmeldest; gelöscht beim Abmelden</td></tr>
+            <tr><td><code>nordlicht-einwilligung</code></td><td>deine Entscheidung im Banner, „ja“ oder „nein“, ohne Kennung</td><td>ab deiner Entscheidung</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nur mit Einwilligung kommt dazu: <code>nordlicht-statistik-sitzung</code> mit der zufälligen Sitzungsnummer und der Zeit deiner letzten Aktivität. Beim Widerruf wird der Eintrag gelöscht.</p>
+
+      <h2>Kundenkonto</h2>
+      <p>Wenn du dich registrierst, speichern wir Vor- und Nachname, E-Mail-Adresse und, wenn du sie einträgst, deine Anschrift. Das Passwort verwaltet der Login-Dienst von Supabase, wir sehen es nie. Grundlage ist der Vertrag mit dir (Art. 6 Abs. 1 Buchst. b DSGVO). Die Daten liegen ebenfalls bei Supabase in Frankfurt.</p>
+
+      <h2>Deine Rechte</h2>
+      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+    </section>
+
+    <a class="textlink zurueck" href="index.html#produkte"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Zurück zur Übersicht</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap fuss">
+    <div>
+      <a class="logo" href="index.html" aria-label="Nordlicht Outdoor, Startseite"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 27 12 9l6 10 4-6 8 14z"/><path d="M6 6c4 3 8 3 12 0" stroke="#8FE3C8"/></svg>Nordlicht Outdoor</a>
+      <p>Ausrüstung für Tagestouren. Ein Demo-Shop, alle Daten sind erfunden.</p>
+    </div>
+    <div><h3>Seite</h3><ul><li><a href="index.html#produkte">Produkte</a></li><li><a href="index.html#packliste">Packliste</a></li><li><a href="index.html#ueber-uns">Über uns</a></li></ul></div>
+    <div><h3>Service</h3><ul><li><a href="index.html#service">Versand</a></li><li><a href="index.html#service">Rückgabe</a></li><li><a href="index.html#service">Kontakt</a></li></ul></div>
+    <div><h3>Rechtliches</h3><ul><li><a href="#">Impressum (Platzhalter)</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button class="fuss-knopf" type="button" data-consent-open hidden>Datenschutz-Einstellungen</button></li></ul></div>
+  </div>
+  <div class="fuss-unten">
+    <div class="wrap"><span>© 2026 Nordlicht Outdoor (Demo-Shop, alle Daten erfunden)</span><a class="hoch" href="#top">Nach oben ↑</a></div>
+  </div>
+</footer>
+</body>
+</html>

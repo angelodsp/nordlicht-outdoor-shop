@@ -8,6 +8,13 @@
       "port": 8000
     },
     {
+      "name": "website-unterordner",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8002", "--bind", "127.0.0.1"],
+      "port": 8002,
+      "url": "http://localhost:8002"
+    },
+    {
       "name": "entwurf-vergleich",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8001", "--directory", "entwurf"],

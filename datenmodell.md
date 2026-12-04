@@ -1,12 +1,12 @@
 # Datenmodell Nordlicht Outdoor
 
-Demo-Shop im Kurs, alle Daten erfunden. Stand: 02.12.2026.
+Demo-Shop im Kurs, alle Daten erfunden. Stand: 04.12.2026.
 
 Dieses Dokument ist der Plan für die Datenbank des Shops. Änderungen am Datenmodell kommen zuerst hierher, dann in die Datenbank.
 
-Grundlage: Steckbrief, Produktseiten, Warenkorb und Demo-Bestellung. Seit 02.12.2026 dazu: Login, Registrierung und Rechte (Abschnitte 5 und 6). Tracking folgt.
+Grundlage: Steckbrief, Produktseiten, Warenkorb und Demo-Bestellung. Seit 02.12.2026 dazu: Login, Registrierung und Rechte (Abschnitte 5 und 6). Seit 04.12.2026 dazu: Tracking mit Einwilligung (Abschnitt 7), Plan in `implementierungsplan.md`.
 
-Umsetzung für Supabase: `supabase/schema.sql` (Tabellen, Schlüssel, Prüfregeln, Rechte) und `supabase/seed.sql` (Produkte). Beide Dateien dürfen mehrfach laufen. `seed.sql` legt nur fehlende Produkte an; vorhandene Produkte (z. B. vom Admin geänderte Preise oder deaktivierte Produkte) bleiben unverändert.
+Umsetzung für Supabase: `supabase/schema.sql` (Tabellen, Schlüssel, Prüfregeln, Rechte), `supabase/seed.sql` (Produkte) und `supabase/tracking.sql` (Tracking, läuft nach `schema.sql`). Alle drei Dateien dürfen mehrfach laufen. `seed.sql` legt nur fehlende Produkte an; vorhandene Produkte (z. B. vom Admin geänderte Preise oder deaktivierte Produkte) bleiben unverändert.
 
 ## 1. Überblick
 
@@ -16,10 +16,11 @@ Umsetzung für Supabase: `supabase/schema.sql` (Tabellen, Schlüssel, Prüfregel
 | `profiles` | Kundenprofile mit Name und Lieferadresse | Kundenkonto, angelegt bei der Registrierung |
 | `orders` | Bestellungen | Warenkorb und Demo-Bestellung |
 | `order_items` | Bestellpositionen: welches Produkt, wie viel, zu welchem Preis | Warenkorb |
+| `tracking_events` | Ereignisse der Statistik, nur mit Einwilligung, ohne Personenbezug | Banner und `js/tracking.js` |
 
 Passwörter stehen in keiner dieser Tabellen. Konten mit E-Mail-Adresse und Passwort verwaltet der Login-Dienst der Datenbank (Supabase Auth, Tabelle `auth.users`).
 
-Bleibt im Browser: der Warenkorb bis zur Bestellung. Bilder bleiben Dateien im Projekt; in der Tabelle stehen nur Pfad und Alternativtext.
+Bleibt im Browser: der Warenkorb bis zur Bestellung, die Entscheidung im Banner und die Sitzungsnummer der Statistik. Bilder bleiben Dateien im Projekt; in der Tabelle stehen nur Pfad und Alternativtext.
 
 ## 2. ER-Diagramm
 
@@ -28,6 +29,7 @@ erDiagram
     profiles ||--o{ orders : "gibt auf"
     orders ||--|{ order_items : "enthält"
     products ||--o{ order_items : "steckt in"
+    products |o--o{ tracking_events : "betrifft"
 
     profiles {
         uuid id PK "ID des Login-Kontos"
@@ -66,6 +68,15 @@ erDiagram
         integer quantity "1 bis 10"
         integer unit_price_cents "Preis zum Kaufzeitpunkt"
     }
+    tracking_events {
+        bigint id PK
+        timestamptz created_at "setzt die Datenbank"
+        uuid session_id "zufällig, je Besuch"
+        text event_name "6 erlaubte Namen"
+        text path "nur bei page_view"
+        text product_id FK "nur bei Produkt-Ereignissen"
+        integer value_cents "Wert in Cent"
+    }
 ```
 
 Linienenden: Zwei Striche heißen genau eins, Kreis mit Krähenfuß keins oder viele, Strich mit Krähenfuß eins oder viele. Am Kasten steht das Höchstens, davor das Mindestens.
@@ -74,6 +85,10 @@ Beziehungen:
 - Kundenprofil zu Bestellungen: 1 : n. Ein Kunde gibt keine oder viele Bestellungen auf, jede Bestellung gehört zu genau einem Kunden. Fremdschlüssel `orders.customer_id`.
 - Bestellungen zu Produkten: n : m. Aufgelöst über die Zwischentabelle `order_items`: Eine Bestellung hat eine oder viele Positionen, ein Produkt steckt in keiner oder vielen Positionen. Fremdschlüssel `order_id` und `product_id`.
 
+- Produkte zu Ereignissen: 1 : n, auf der Produktseite freiwillig. Ein Ereignis betrifft kein oder genau ein Produkt (`page_view`, `view_cart` und `purchase` haben keins), ein Produkt steckt in keinem oder vielen Ereignissen. Fremdschlüssel `tracking_events.product_id`.
+
+`tracking_events` hat bewusst keine Verbindung zu `profiles`: Die Statistik weiß nicht, wer etwas getan hat.
+
 Dazu kommt die Verbindung zum Login-Dienst: Login-Konto zu Kundenprofil 1 : 1. `profiles.id` ist zugleich Fremdschlüssel auf `auth.users.id`.
 
 Beim Löschen:
@@ -81,6 +96,8 @@ Beim Löschen:
 - Ein Kundenprofil mit Bestellungen kann nicht gelöscht werden (verhindern).
 - Wird eine Bestellung gelöscht, werden ihre Positionen mitgelöscht (Kaskade).
 - Ein Produkt, das in Bestellungen steckt, kann nicht gelöscht werden (verhindern); es wird stattdessen auf `active` = falsch gesetzt.
+- Wird ein Produkt gelöscht, werden seine Ereignisse mitgelöscht (Kaskade). Sie sind ohne das Produkt wertlos und sollen das Löschen nicht blockieren.
+- Ereignisse löscht die Datenbank selbst, sobald sie älter als 30 Tage sind (Abschnitt 7).
 
 ## 3. Tabellen
 
@@ -141,12 +158,36 @@ Versand: 4,90 €, ab 50 € Warenwert versandkostenfrei, wie im Warenkorb angeg
 
 `order_id` und `product_id` sind zwei eigene Spalten und zusammen eindeutig: Jedes Produkt steht je Bestellung nur einmal, mehrere Stück stehen in `quantity`.
 
+### tracking_events (Ereignisse der Statistik)
+
+Nur mit Einwilligung im Banner. Ohne Namen, ohne E-Mail, ohne IP-Adresse, ohne Konto-ID, ohne Bestellnummer.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | Primärschlüssel, vergibt die Datenbank | 1 |
+| `created_at` | timestamptz | Pflicht, Standard: jetzt; setzt nur die Datenbank, der Browser darf sie nicht senden | wird automatisch gesetzt |
+| `session_id` | uuid | Pflicht; Zufallszahl aus dem Browser, neu nach 30 Minuten ohne Aktivität | 3f1c…-4…-… |
+| `event_name` | text | Pflicht: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart` oder `purchase` | `add_to_cart` |
+| `path` | text | nur bei `page_view` Pflicht, sonst leer; relativ zur Startseite, Kleinbuchstaben, Ziffern, Bindestriche und `/`, endet auf `.html`, höchstens 100 Zeichen | `produkte/regenjacke-fonna.html` |
+| `product_id` | text | bei `view_item`, `add_to_cart` und `remove_from_cart` Pflicht, sonst leer; Format wie `products.id`, höchstens 50 Zeichen; Fremdschlüssel auf `products.id` | `fonna` |
+| `value_cents` | integer | bei allen außer `page_view` Pflicht, sonst leer; 0 bis 1.000.000 | 12900 |
+
+Was `value_cents` je Ereignis bedeutet:
+
+| Ereignis | `value_cents` |
+|---|---|
+| `view_item` | Preis des Produkts |
+| `add_to_cart` | Preis des Produkts (ein Stück je Klick) |
+| `remove_from_cart` | Preis × Menge der entfernten Position |
+| `view_cart` | Warenwert im Warenkorb |
+| `purchase` | Warenwert vor dem Leeren, ohne Versand |
+
 ## 4. Normalisierung geprüft
 
 | Prüffrage | Antwort im Datenmodell |
 |---|---|
 | Steht in einer Zelle mehr als ein Wert, als Liste oder zusammengesetzt? | Nein. Vor- und Nachname stehen getrennt, die Adresse in Straße, Postleitzahl und Ort; jedes Produkt einer Bestellung hat eine eigene Zeile in `order_items`. Straße und Hausnummer bleiben zusammen, weil der Shop sie nie getrennt braucht. Ausnahme mit Absicht: `details` sammelt technische Daten, die nur angezeigt und nicht ausgewertet werden. |
-| Steht dieselbe Angabe in mehreren Zeilen? | Nein. Name und Adresse stehen nur in `profiles`, Produktname und Preis nur in `products`. Ausnahmen mit Absicht: `unit_price_cents` (Preis beim Kauf), `shipping_cents` und `total_cents` (wie ein Beleg). |
+| Steht dieselbe Angabe in mehreren Zeilen? | Nein. Name und Adresse stehen nur in `profiles`, Produktname und Preis nur in `products`. Ausnahmen mit Absicht: `unit_price_cents` (Preis beim Kauf), `shipping_cents` und `total_cents` (wie ein Beleg); `tracking_events.value_cents` (Wert zum Zeitpunkt des Ereignisses, auch wenn sich der Preis später ändert). Der Produktname steht nicht in `tracking_events`, nur die Artikelnummer. |
 | Hängt eine Spalte nur an einem Teil des Schlüssels? | Nein. In `order_items` hängen `quantity` und `unit_price_cents` an Bestellung und Produkt zusammen; Produktname und Preis stehen in `products`. |
 | Hängt eine Spalte an einer anderen Spalte statt am Schlüssel? | Nein. Name und Adresse gehören zum Kunden und stehen in `profiles`; die Bestellung kennt den Kunden nur über `customer_id`. |
 
@@ -160,11 +201,13 @@ Jede Tabelle hat Zeilenschutz (Row Level Security). Die Datenbank prüft bei jed
 | `profiles` | – | eigenes lesen; Name und Adresse ändern | alle lesen |
 | `orders` | – | eigene lesen | alle lesen |
 | `order_items` | – | Positionen eigener Bestellungen lesen | alle lesen |
+| `tracking_events` | eintragen (nur die 5 gesendeten Spalten) | eintragen (nur die 5 gesendeten Spalten) | nicht eintragen; alle lesen und löschen |
 
 - Admin ist, wer in `profiles.role` den Wert `admin` hat. Die Rolle steht nur dort.
 - Die Rolle wird nur im SQL Editor vergeben: `update public.profiles set role = 'admin' where id = '…';`. Angemeldete dürfen nur die Spalten `first_name`, `last_name`, `street`, `postal_code` und `city` ändern, nie `role`.
 - Die Admin-Prüfung ist die Funktion `private.is_admin()`. Das Schema `private` ist nicht über die API erreichbar.
 - Bestellungen legt im Demo-Shop niemand über die API an; die Demo-Bestellung sendet keine Daten.
+- `tracking_events`: Besucher und Kunden dürfen nur eintragen, nichts lesen, auch nicht die eigenen Einträge. Darum trägt der Browser ohne `.select()` ein. Der Admin wird nicht gezählt: Die Datenbank lehnt seine Einträge ab.
 
 ## 6. Registrierung
 
@@ -174,7 +217,16 @@ Jede Tabelle hat Zeilenschutz (Row Level Security). Die Datenbank prüft bei jed
 - Die Längengrenzen in `profiles` verhindern, dass jemand über Registrierung oder „Mein Konto“ beliebig lange Texte speichert.
 - Neue Profile haben immer die Rolle `kunde`.
 
-## 7. Prüfliste
+## 7. Tracking
+
+- Gezählt wird nur nach dem Ja im Banner. Vorher sendet und speichert der Browser nichts außer der Entscheidung selbst (`nordlicht-einwilligung`, ohne Kennung).
+- Messplan, Kennzahlen und Grenzen stehen in `implementierungsplan.md`.
+- Löschen nach 30 Tagen: Der Cron-Auftrag `tracking-events-30-tage` (Supabase Cron, `pg_cron`) löscht jede Stunde alle Ereignisse, die älter als 30 Tage sind. Stündlich statt täglich, damit kein Ereignis länger als 30 Tage und eine Stunde bleibt.
+- Statistik: Die Funktion `tracking_statistik()` zählt in der Datenbank und gibt nur Summen zurück (`jsonb`). Sie läuft mit den Rechten des Aufrufers (`security invoker`) und bricht für alle außer dem Admin mit Fehler 42501 ab. Ausführen dürfen sie nur Angemeldete.
+- Simulierte Daten (Prüfskripte in `werkzeuge/`) haben Sitzungsnummern, die mit `00000000-0000-4000-` beginnen, und lassen sich so getrennt von echten Besuchen löschen.
+- Grenze: Mit dem öffentlichen Publishable Key kann jeder Ereignisse eintragen. Die Prüfregeln begrenzen das, verhindern es nicht.
+
+## 8. Prüfliste
 
 - [x] Jede Tabelle hat einen Primärschlüssel.
 - [x] Beziehungen laufen über Fremdschlüssel; n : m über die Zwischentabelle `order_items`.
@@ -184,16 +236,20 @@ Jede Tabelle hat Zeilenschutz (Row Level Security). Die Datenbank prüft bei jed
 - [x] Für jede Beziehung ist festgelegt, was beim Löschen passiert.
 - [x] Jede Linie im ER-Diagramm in beide Richtungen gelesen.
 - [x] Zeilenschutz auf allen Tabellen, Rechte ausdrücklich vergeben (Abschnitt 5).
+- [x] Tracking ohne Personenbezug: keine Verbindung zu `profiles`, keine IP, keine Konto-ID; Zeit setzt die Datenbank; Löschen nach 30 Tagen (Abschnitt 7).
 
-## 8. Erledigt und offen
+## 9. Erledigt und offen
 
 Erledigt am 02.12.2026:
 - Login: `profiles.id` ist die ID des Login-Kontos (1 : 1); beim Registrieren legt die Datenbank das Profil automatisch an (Abschnitt 6).
 - Rechte: Rollen-Matrix in Abschnitt 5; die Rolle `admin` wird im SQL Editor vergeben.
 - Beispieldaten: Produkte aus den Produktseiten in `supabase/seed.sql`.
 
+Erledigt am 04.12.2026:
+- Tracking: Tabelle `tracking_events`, Rechte, Prüfregeln und Löschen nach 30 Tagen (Abschnitte 3, 5 und 7).
+- Statistik: Funktion `tracking_statistik()` in `supabase/tracking.sql`, zählt in der Datenbank, nur für den Admin (Abschnitt 7).
+
 Offen:
 - Beispieldaten: erfundene Testkunden mit E-Mail-Adressen auf `example.org`.
-- Tracking: eine eigene Tabelle für die Ereignisse der Statistik, ohne Kunden-ID und ohne Namen.
 - Bilder: Die Pfade folgen der Musterlösung von Tag 46 (`website/bilder`); in diesem Projekt zeigen die Seiten noch Illustrationen, die Bilddateien fehlen noch.
 - `details`: `jsonb` merkt sich die Reihenfolge der Angaben nicht. Soll der Shop die technischen Daten aus der Datenbank in fester Reihenfolge zeigen, braucht es eine Liste statt eines Objekts.

@@ -1,0 +1,217 @@
+# Nordlicht Outdoor · Schritt für Schritt
+
+Deine Schritte in Supabase und im Browser, Etappe für Etappe. Hak ab, was erledigt ist, und notier Auffälligkeiten.
+Etappe 1 ist fertig gebaut. Ab Etappe 2 sind die Schritte geplant; ich ergänze sie, sobald die jeweilige Etappe gebaut ist.
+
+**Ablauf**
+1. Jede Etappe wird lokal unter `http://localhost:8002/website/` getestet. Claude startet den Server im Browser-Pane.
+2. Claude übernimmt alles, was ohne deine Passwörter und ohne das Supabase-Dashboard geht. Du bekommst nur die Schritte bis zur nächsten Übergabe.
+3. Erst nach Etappe 5 und deinem OK: committen, pushen, online auf GitHub Pages testen. Bis dahin bleibt die Live-Seite unverändert.
+
+**Immer gilt**
+- Den Secret Key (`sb_secret_…`) und das Datenbank-Passwort nie in den Chat, in eine Datei oder in den Browser.
+- SQL führst du selbst im **SQL Editor** aus. Erst lesen, dann auf **Run**.
+- Deine echte E-Mail-Adresse kommt in keine Datei, denn das Repository wird öffentlich.
+- Commit und Push gibt es nur mit deinem OK.
+
+---
+
+## Etappe 1 · Login und Verwaltung · abgeschlossen am 04.12.2026
+
+### 1.1 Datenbank prüfen · erledigt (Claude, 04.12.2026)
+- [x] Die Tabelle `profiles` gibt es. Für Besucher ist sie gesperrt, so soll es sein.
+- [x] „Confirm email“ ist aus (`mailer_autoconfirm: true` in den öffentlichen Auth-Einstellungen).
+
+> Achtung: Gibt es `profiles` schon, führst du `schema.sql` nicht noch einmal aus.
+
+### 1.2 Passwortlänge einstellen · du, erledigt
+- [x] **Authentication > Sign In / Providers**: Den Eintrag **Email** öffnen, die Mindestlänge für Passwörter (Minimum password length) auf **8** setzen und auf **Save** klicken.
+
+> Achtung: Die Mindestlänge in Supabase und auf der Seite muss gleich sein, also beide 8.
+> Redirect URLs für `localhost` brauchst du nicht. Supabase nutzt sie nur für Links in E-Mails, und solche Mails gehen nicht raus, weil „Confirm email“ aus ist.
+
+### 1.3 Shop lokal starten · erledigt (Claude)
+- [x] Der Server `website-unterordner` läuft im Browser-Pane unter `http://localhost:8002/website/`.
+
+> Achtung: Die Anmeldung gilt pro Adresse. Wer unter `localhost:8002` angemeldet ist, ist unter `localhost:8000` oder im normalen Chrome nicht angemeldet. Teste immer im Browser-Pane.
+
+### 1.4 Zwei Testkonten anlegen · du, im Browser-Pane, erledigt
+- [x] Auf `registrieren.html` Konto 1 mit deiner Adresse plus `+admin` vor dem @ anlegen.
+- [x] In Mein Konto auf **Abmelden** klicken.
+- [x] Über **Anmelden > Registrieren** Konto 2 mit deiner Adresse plus `+kunde` anlegen und angemeldet bleiben.
+
+> Achtung: Supabase lehnt `example.org` ab, darum nimmst du deine eigene Adresse mit Zusatz.
+> Die meisten Anbieter wie Gmail und Outlook stellen `+…`-Mails an dich zu. Weil „Confirm email“ aus ist, wird aber ohnehin keine Mail verschickt.
+> Merk dir beide Passwörter, zum Beispiel im Passwort-Manager.
+
+### 1.5 Admin-Konto freischalten · du, erledigt
+- [x] Im **SQL Editor** den Inhalt von `supabase/admin.sql` einfügen.
+- [x] `DEINE-ADRESSE+admin@example.org` durch deine echte `+admin`-Adresse ersetzen.
+- [x] Auf **Run** klicken: Die Kontrollabfrage zeigt genau eine Zeile mit deiner `+admin`-Adresse.
+
+> Achtung: Die Adresse nur im SQL Editor ersetzen, nicht in der Datei speichern.
+> Zeigt die Abfrage keine Zeile, stimmt die Adresse nicht genau, etwa wegen eines Tippfehlers oder anderer Groß- und Kleinschreibung.
+
+### 1.6 Testen · Claude im Browser-Pane, du meldest nur an
+Claude testet als Kunde. Danach meldest du dich als Admin an, und Claude testet weiter.
+
+Als Kunde (Claude, 04.12.2026, bestanden):
+- [x] Mein Konto zeigt Name und E-Mail.
+- [x] Eine Postleitzahl mit 4 Ziffern wird abgelehnt.
+- [x] Eine gültige Adresse wird gespeichert und steht nach dem Neuladen noch da.
+- [x] Im Menü steht „Mein Konto“. Einen Link „Zur Verwaltung“ gibt es nicht.
+- [x] `…/website/admin.html` direkt aufgerufen zeigt „Kein Zugriff“, ohne Produkte und Kunden.
+
+Als Admin (du meldest an, Claude testet, 04.12.2026, bestanden):
+- [x] Mein Konto zeigt „Zur Verwaltung“.
+- [x] Tab „Produkte“: Preis ändern und speichern (Trinkflasche 24,90 → 24,95), die Startseite zeigt den neuen Preis. Danach zurückgesetzt.
+- [x] Ein ungültiger Preis wie „24,999“ wird abgelehnt.
+- [x] „Im Shop“ abhaken: Die Karte verschwindet von der Startseite, die Produktseite zeigt einen Hinweis, der Button ist gesperrt. Danach zurückgesetzt.
+- [x] Tab „Kunden“ zeigt beide Konten mit Ort und Rolle.
+- [x] Pfeiltasten, Pos1 und Ende wechseln die Tabs.
+- [x] Die Datenbank hat danach wieder dieselben Preise wie das HTML, alle 4 Produkte im Shop.
+
+Ohne Login (Claude, bestanden):
+- [x] Nach dem Abmelden steht im Menü wieder „Anmelden“, die Anmeldung ist aus dem Browser gelöscht.
+
+> Achtung: Setz Preise und „im Shop“ nach dem Test zurück. Sonst passen die Werte im HTML nicht mehr zur Datenbank.
+
+Notizen:
+
+---
+
+## Etappe 2 · Plan und Datenbank · abgeschlossen am 04.12.2026
+
+Ab hier gibt es zusätzlich die Anleitung für die Schüler: [tracking-anleitung.md](tracking-anleitung.md).
+
+### 2.1 Plan und Datenmodell · erledigt (Claude, 04.12.2026)
+- [x] `implementierungsplan.md` geschrieben.
+- [x] `datenmodell.md` um `tracking_events` ergänzt.
+- [x] `supabase/tracking.sql` geschrieben.
+
+### 2.2 Region prüfen · du, erledigt
+- [x] In den Projekteinstellungen nachsehen, ob das Projekt in **Frankfurt (eu-central-1)** liegt.
+
+> Achtung: Die Datenschutzerklärung nennt Frankfurt. Liegt das Projekt woanders, sag Bescheid.
+
+### 2.3 Tracking-SQL ausführen · du, erledigt
+- [x] Im **SQL Editor** eine neue Abfrage anlegen, den ganzen Inhalt von `supabase/tracking.sql` einfügen und auf **Run** klicken.
+- [x] Unten stehen 6 Zeilen: `cron` mit `tracking-events-30-tage | 17 * * * * | aktiv`, 4 × `policy` und `tabelle` mit `Zeilenschutz an`.
+- [ ] Ein zweites Mal auf **Run** klicken: wieder ohne Fehler, wieder dieselben 6 Zeilen.
+
+> Achtung: Das Skript schaltet `pg_cron` selbst ein. Bei einem Fehler wird nichts übernommen; schick mir den genauen Text.
+> Der SQL Editor umgeht alle Rechte. Ob Besucher nur eintragen dürfen, prüfe ich danach über die Website.
+
+### 2.4 Rechte von außen prüfen · Claude, bestanden
+- [x] Mit dem Publishable Key, 9 Prüfungen, alle wie erwartet (Tabelle in [tracking-anleitung.md](tracking-anleitung.md), Schritt 5).
+- [x] Dabei ist **eine** Testzeile entstanden (`page_view`, Sitzung `00000000-0000-4000-8000-000000000001`). Sie wird mit den simulierten Daten in Etappe 5 gelöscht.
+
+Notizen:
+
+---
+
+## Etappe 3 · Banner und Tracking · abgeschlossen am 04.12.2026
+
+Ausführlich mit „Worauf achten“: [tracking-anleitung.md](tracking-anleitung.md), Etappe 2.
+
+### 3.1 Gebaut · Claude
+- [x] `website/js/tracking.js`: Banner, Einwilligung, Sitzungsnummer, eine Funktion für alle Ereignisse.
+- [x] `website/datenschutz.html` als Platzhalter, als Demo gekennzeichnet.
+- [x] Alle 11 Seiten: `tracking.js` geladen, im Fuß „Datenschutz“ und „Datenschutz-Einstellungen“.
+- [x] `website/js/app.js`: `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`.
+- [x] `website/css/style.css`: Banner, Fuß-Button, Datenschutzseite.
+
+### 3.2 Getestet · Claude im Browser-Pane, bestanden
+- [x] Erster Besuch: Banner da, nichts gespeichert, keine Anfrage an `tracking_events`.
+- [x] Ablehnen und Annehmen gleich groß, mit Tab und Enter bedienbar.
+- [x] Als Admin mit Ja: keine neue Zeile.
+- [x] Als Besucher mit Nein: keine Anfrage an `tracking_events`.
+- [x] Annehmen über den Fuß: Seitenaufruf und Produktansicht genau einmal nachgeholt.
+- [x] Ein ganzer Kauf mit Ja: 12 Zeilen, jedes Ereignis genau einmal, Werte richtig.
+- [x] Widerruf: Sitzungsnummer gelöscht, danach nichts mehr gesendet.
+- [x] 320 × 640 px: nichts zu breit, Knöpfe sichtbar und gleich groß.
+- [x] Keine Fehler in der Konsole.
+
+> Achtung: In der Tabelle stehen jetzt 13 Zeilen: die Testzeile aus Etappe 2 und 12 Zeilen aus dem Test-Kauf (Sitzung beginnt mit `f8205c10`). Sie bleiben für die Statistik in Etappe 4 stehen und verschwinden nach 30 Tagen von selbst.
+
+### 3.3 Selbst ansehen · du, freiwillig
+- [ ] Im **Table Editor** die Tabelle `tracking_events` öffnen: 13 Zeilen, ohne Namen, ohne E-Mail, ohne IP.
+- [ ] Im Browser-Pane unten im Fuß auf **Datenschutz-Einstellungen** klicken und das Banner ansehen.
+
+Notizen:
+
+---
+
+## Etappe 4 · Statistik · abgeschlossen am 04.12.2026
+
+Ausführlich mit „Worauf achten“: [tracking-anleitung.md](tracking-anleitung.md), Etappe 3.
+
+### 4.1 Gebaut · Claude
+- [x] Funktion `tracking_statistik()` in `supabase/tracking.sql`.
+- [x] Tab „Statistik“ in `admin.html` und `admin.js`: 8 Kacheln, Trichter mit CSS-Balken, Tabelle je Produkt.
+- [x] `doku/datenmodell.html` und `CLAUDE.md` nachgezogen.
+
+### 4.2 SQL ausführen · du, erledigt
+- [x] Neue Fassung von `supabase/tracking.sql` im SQL Editor ausgeführt: 7 Prüfzeilen, `funktion | tracking_statistik | Besucher: nein | Angemeldete: ja`.
+
+> Achtung: Die Funktion nicht im SQL Editor aufrufen. Der Editor ist kein Admin-Konto, sie bricht dort absichtlich mit Fehler 42501 ab.
+
+### 4.3 Getestet · Claude, bestanden
+- [x] Als Admin: Zahlen stimmen mit den 13 Testzeilen überein (2 Sitzungen, 50 % / 50 % / 0 %, 129,00 €).
+- [x] Als Besucher mit dem Publishable Key: `permission denied for function tracking_statistik`.
+- [x] 320 px: Kacheln und Trichter untereinander, nichts zu breit.
+- [x] Als Kunde: kein Statistik-Tab, keine Daten (getestet in Etappe 5, 5.3).
+
+Notizen:
+
+---
+
+## Etappe 5 · Testen und Veröffentlichen
+
+Ausführlich mit „Worauf achten“: [tracking-anleitung.md](tracking-anleitung.md), Etappe 4.
+
+### 5.1 Prüfskripte · Claude, bestanden
+- [x] `python werkzeuge/angriff_pruefen.py`: 14 von 14 Prüfungen „OK“. Lesen, Ändern, Löschen und die Statistik-Funktion: 401. Falscher Name, Pfad mit 101 Zeichen, Pfad mit `?…`, Artikelnummer mit 51 Zeichen, Wert zu hoch: 400. Gültiges Ereignis: 201.
+- [x] Statistik vorher festgehalten: 3 Sitzungen, 6 Seitenaufrufe, 129,00 €.
+- [x] `python werkzeuge/besucher_simulieren.py --seed 7`: 200 Sitzungen, 889 Ereignisse.
+- [x] Statistik als Admin danach: 203 Sitzungen, 503 Seitenaufrufe, 248 Produktansichten, 14 Bestellungen, 1.438,80 €, Trichter 203 → 58 → 44 → 14. Genau vorher + Simulation, auch je Produkt.
+
+### 5.2 Lokal getestet · Claude im Browser-Pane, bestanden
+- [x] Erster Besuch (Startseite, Produktseite, Warenkorb) wie bei Webbkoll: nur der eigene Server und `dbqjascrxnsashmkockd.supabase.co`, keine Anfrage an `tracking_events`, nichts im Speicher, keine Cookies.
+- [x] Als Admin mit Ja: Seitenaufrufe in der Verwaltung kommen nicht in die Statistik.
+- [x] Ohne Login auf `admin.html`: „Kein Zugriff“, kein Statistik-Tab, Funktion antwortet mit 42501.
+- [x] Check vor dem Veröffentlichen: kein Secret Key, kein Passwort, keine `.env`-Datei, keine privaten E-Mail-Adressen, keine absoluten Pfade. Alle 11 Seiten: eine `h1`, dieselbe CSP, Demo-Hinweis, `tracking.js`, alle Links und Dateien unter `/website/` erreichbar.
+
+### 5.3 Als Kunde testen · du und Claude, bestanden
+- [x] Im Browser-Pane im Tab `http://127.0.0.1:8002/website/anmelden.html` mit dem **Kundenkonto** angemeldet (Rolle `kunde`), im Banner Annehmen.
+- [x] `admin.html`: „Kein Zugriff“, kein Statistik-Tab, Funktion antwortet mit 42501, `tracking_events` lesen liefert eine leere Liste.
+- [x] Produktseite Fonna, In den Warenkorb, Warenkorb: 5 Anfragen mit 201. In der Statistik genau +2 Seitenaufrufe, +1 Produktansicht, +1 Sitzung mit Warenkorb, +1 Warenkorb angesehen, keine neue Sitzung.
+
+> Achtung: `127.0.0.1` und `localhost` sind für den Browser zwei verschiedene Seiten mit getrenntem Speicher. So bleibt der Admin im anderen Tab angemeldet.
+
+### 5.4 Veröffentlichen
+- [ ] Den Commit-Vorschlag von Claude lesen und OK geben. Erst dann committet und pusht Claude, direkt auf `main`.
+- [ ] **Authentication > URL Configuration**: **Site URL** auf die GitHub-Pages-Adresse setzen, zum Beispiel `https://DEIN-NAME.github.io/REPO/website/`. Bei **Redirect URLs** dieselbe Adresse mit `**` am Ende eintragen.
+- [ ] Online-Test mit dem Handy und im privaten Fenster am Rechner: Banner, Anmeldung, Warenkorb, Statistik als Admin.
+
+### 5.5 Aufräumen · du
+- [ ] Die simulierten Daten im **SQL Editor** löschen:
+  `delete from public.tracking_events where session_id::text like '00000000-0000-4000-%';`
+
+> Achtung: Diese Zeile löscht nur simulierte Sitzungen und die Testzeilen der Prüfskripte. Echte Besuche bleiben.
+
+Notizen:
+
+---
+
+## Abschlussliste Supabase
+
+- [ ] `schema.sql` ausgeführt
+- [ ] Region Frankfurt geprüft
+- [ ] `tracking.sql` ausgeführt
+- [ ] Cron-Auftrag `tracking-events-30-tage` vorhanden
+- [ ] Confirm email aus, Passwortlänge 8
+- [ ] Site URL und Redirect URLs auf GitHub Pages
+- [ ] Zwei Testkonten registriert
+- [ ] `admin.sql` ausgeführt, genau ein Admin
+- [ ] Simulierte Daten gelöscht

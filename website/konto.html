@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://dbqjascrxnsashmkockd.supabase.co">
+<meta name="robots" content="noindex">
+<meta name="description" content="Dein Kundenkonto bei Nordlicht Outdoor: Name, E-Mail und Adresse. Demo-Shop, alle Daten sind erfunden.">
+<title>Mein Konto – Nordlicht Outdoor</title>
+<!-- Nordlicht Outdoor · Mein Konto (js/konto.js). Die Rechte in der Datenbank liefern nur das eigene Profil; die Rolle kann hier niemand ändern. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="js/vendor/supabase-2.120.0.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/supabase-client.js" defer></script>
+<script src="js/tracking.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/konto.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<div class="demo" role="note">Demo-Shop: keine echten Bestellungen</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Nordlicht Outdoor, Startseite"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 27 12 9l6 10 4-6 8 14z"/><path d="M6 6c4 3 8 3 12 0" stroke="#8FE3C8"/></svg>Nordlicht Outdoor</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="hauptnav" hidden>Menü</button>
+    <nav id="hauptnav" aria-label="Hauptnavigation" data-nav>
+      <ul>
+        <li><a href="index.html#produkte">Produkte</a></li>
+        <li><a href="index.html#packliste">Packliste</a></li>
+        <li><a href="index.html#ueber-uns">Über uns</a></li>
+        <li><a href="index.html#service">Service</a></li>
+        <li><a href="anmelden.html" data-account-link>Anmelden</a></li>
+      </ul>
+    </nav>
+    <a class="cart" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span class="cart-text">Warenkorb</span><span class="cart-count" data-cart-count>0</span></a>
+  </div>
+</header>
+
+<main id="inhalt">
+  <div class="wrap">
+    <nav class="brotkrumen" aria-label="Brotkrumen">
+      <ol>
+        <li><a href="index.html">Startseite</a></li>
+        <li aria-current="page">Mein Konto</li>
+      </ol>
+    </nav>
+
+    <section class="konto" data-account-page aria-labelledby="seiten-titel">
+      <h1 id="seiten-titel">Mein Konto</h1>
+      <noscript><p class="konto-hinweis">Dein Konto braucht JavaScript. Bitte aktiviere es in deinem Browser.</p></noscript>
+      <p class="konto-hinweis" data-db-fehlt hidden>Dein Konto ist gerade nicht erreichbar. Versuch es bitte später noch einmal.</p>
+      <p data-laden hidden>Wird geladen …</p>
+
+      <div class="konto-karte" data-abgemeldet hidden>
+        <p>Du bist nicht angemeldet.</p>
+        <a class="btn" href="anmelden.html">Zur Anmeldung</a>
+      </div>
+
+      <div data-angemeldet hidden>
+        <div class="konto-karte">
+          <h2>Deine Daten</h2>
+          <dl class="konto-daten">
+            <div><dt>Name</dt><dd data-feld="name"></dd></div>
+            <div><dt>E-Mail-Adresse</dt><dd data-feld="email"></dd></div>
+          </dl>
+          <p class="konto-admin" data-admin-link hidden><a class="textlink" href="admin.html">Zur Verwaltung</a></p>
+        </div>
+
+        <form class="formular" data-profile-form novalidate aria-labelledby="adresse-titel">
+          <h2 id="adresse-titel">Name und Adresse ändern</h2>
+          <div class="feld-reihe">
+            <div class="feld">
+              <label for="first_name">Vorname</label>
+              <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="100" required>
+            </div>
+            <div class="feld">
+              <label for="last_name">Nachname</label>
+              <input id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="100" required>
+            </div>
+          </div>
+          <div class="feld">
+            <label for="street">Straße und Hausnummer</label>
+            <input id="street" name="street" type="text" autocomplete="street-address" maxlength="200">
+          </div>
+          <div class="feld-reihe">
+            <div class="feld">
+              <label for="postal_code">Postleitzahl</label>
+              <input id="postal_code" name="postal_code" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="plz-hinweis">
+              <small id="plz-hinweis">5 Ziffern.</small>
+            </div>
+            <div class="feld">
+              <label for="city">Ort</label>
+              <input id="city" name="city" type="text" autocomplete="address-level2" maxlength="100">
+            </div>
+          </div>
+          <p class="formular-meldung" role="status" data-form-message hidden></p>
+          <button class="btn" type="submit">Speichern</button>
+        </form>
+
+        <button class="btn zweit" type="button" data-logout>Abmelden</button>
+      </div>
+    </section>
+
+    <a class="textlink zurueck" href="index.html#produkte"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Zurück zur Übersicht</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap fuss">
+    <div>
+      <a class="logo" href="index.html" aria-label="Nordlicht Outdoor, Startseite"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 27 12 9l6 10 4-6 8 14z"/><path d="M6 6c4 3 8 3 12 0" stroke="#8FE3C8"/></svg>Nordlicht Outdoor</a>
+      <p>Ausrüstung für Tagestouren. Ein Demo-Shop, alle Daten sind erfunden.</p>
+    </div>
+    <div><h3>Seite</h3><ul><li><a href="index.html#produkte">Produkte</a></li><li><a href="index.html#packliste">Packliste</a></li><li><a href="index.html#ueber-uns">Über uns</a></li></ul></div>
+    <div><h3>Service</h3><ul><li><a href="index.html#service">Versand</a></li><li><a href="index.html#service">Rückgabe</a></li><li><a href="index.html#service">Kontakt</a></li></ul></div>
+    <div><h3>Rechtliches</h3><ul><li><a href="#">Impressum (Platzhalter)</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button class="fuss-knopf" type="button" data-consent-open hidden>Datenschutz-Einstellungen</button></li></ul></div>
+  </div>
+  <div class="fuss-unten">
+    <div class="wrap"><span>© 2026 Nordlicht Outdoor (Demo-Shop, alle Daten erfunden)</span><a class="hoch" href="#top">Nach oben ↑</a></div>
+  </div>
+</footer>
+</body>
+</html>

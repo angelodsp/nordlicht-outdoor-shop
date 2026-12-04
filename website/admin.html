@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://dbqjascrxnsashmkockd.supabase.co">
+<meta name="robots" content="noindex">
+<meta name="description" content="Verwaltung des Demo-Shops Nordlicht Outdoor, nur für Admins.">
+<title>Verwaltung – Nordlicht Outdoor</title>
+<!-- Nordlicht Outdoor · Verwaltung (js/admin.js), nur für die Rolle admin. Nicht im Menü, noindex. Versteckt ist nicht geschützt: Die Daten schützen die Rechte (RLS) in der Datenbank. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="js/vendor/supabase-2.120.0.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/supabase-client.js" defer></script>
+<script src="js/tracking.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/admin.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<div class="demo" role="note">Demo-Shop: keine echten Bestellungen</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Nordlicht Outdoor, Startseite"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 27 12 9l6 10 4-6 8 14z"/><path d="M6 6c4 3 8 3 12 0" stroke="#8FE3C8"/></svg>Nordlicht Outdoor</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="hauptnav" hidden>Menü</button>
+    <nav id="hauptnav" aria-label="Hauptnavigation" data-nav>
+      <ul>
+        <li><a href="index.html#produkte">Produkte</a></li>
+        <li><a href="index.html#packliste">Packliste</a></li>
+        <li><a href="index.html#ueber-uns">Über uns</a></li>
+        <li><a href="index.html#service">Service</a></li>
+        <li><a href="anmelden.html" data-account-link>Anmelden</a></li>
+      </ul>
+    </nav>
+    <a class="cart" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span class="cart-text">Warenkorb</span><span class="cart-count" data-cart-count>0</span></a>
+  </div>
+</header>
+
+<main id="inhalt">
+  <div class="wrap">
+    <nav class="brotkrumen" aria-label="Brotkrumen">
+      <ol>
+        <li><a href="index.html">Startseite</a></li>
+        <li aria-current="page">Verwaltung</li>
+      </ol>
+    </nav>
+
+    <section class="konto verwaltung" data-admin-page aria-labelledby="seiten-titel">
+      <h1 id="seiten-titel">Verwaltung</h1>
+      <noscript><p class="konto-hinweis">Die Verwaltung braucht JavaScript. Bitte aktiviere es in deinem Browser.</p></noscript>
+      <p class="konto-hinweis" data-db-fehlt hidden>Die Datenbank ist gerade nicht erreichbar. Versuch es bitte später noch einmal.</p>
+      <p data-laden hidden>Wird geladen …</p>
+
+      <div class="konto-karte" data-kein-zugriff hidden>
+        <p><strong>Kein Zugriff.</strong> Diese Seite ist nur für Admins.</p>
+        <p data-abgemeldet hidden><a class="btn" href="anmelden.html">Zur Anmeldung</a></p>
+      </div>
+
+      <div data-admin-bereich hidden>
+        <div class="tabs" role="tablist" aria-label="Bereiche der Verwaltung">
+          <button class="tab" type="button" role="tab" id="tab-produkte" aria-controls="panel-produkte" aria-selected="true">Produkte</button>
+          <button class="tab" type="button" role="tab" id="tab-kunden" aria-controls="panel-kunden" aria-selected="false" tabindex="-1">Kunden</button>
+          <button class="tab" type="button" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-produkte" aria-labelledby="tab-produkte" tabindex="0">
+          <h2>Produkte</h2>
+          <p>Preis in Euro und ob das Produkt im Shop erscheint. Jede Zeile wird einzeln gespeichert.</p>
+          <p class="formular-meldung" role="status" data-admin-meldung hidden></p>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Produkt</th><th scope="col">Preis in Euro</th><th scope="col">Im Shop</th><th scope="col"><span class="sr-only">Aktion</span></th></tr></thead>
+              <tbody data-admin-produkte></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-kunden" aria-labelledby="tab-kunden" tabindex="0" hidden>
+          <h2>Kunden</h2>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th></tr></thead>
+              <tbody data-admin-kunden></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" tabindex="0" hidden>
+          <h2>Statistik</h2>
+          <p>Gezählt werden nur Besuche mit Einwilligung im Banner, ohne Namen und ohne Adresse. Nach 30 Tagen löscht die Datenbank die Daten. Der Admin selbst wird nicht gezählt.</p>
+          <p class="konto-hinweis" role="status" data-statistik-meldung hidden></p>
+          <div data-statistik-inhalt hidden>
+            <p class="statistik-zeitraum" data-statistik-zeitraum></p>
+
+            <h3>Kennzahlen</h3>
+            <ul class="kacheln" data-statistik-kacheln></ul>
+
+            <h3>Trichter</h3>
+            <p>Jede Stufe zählt nur Sitzungen, die auch alle Stufen davor erreicht haben. Der Anteil bezieht sich auf alle Sitzungen.</p>
+            <ol class="trichter" data-statistik-trichter></ol>
+
+            <h3>Je Produkt</h3>
+            <div class="tabelle-rahmen">
+              <table class="tabelle">
+                <caption class="sr-only">Produktansichten und In den Warenkorb je Produkt</caption>
+                <thead>
+                  <tr><th scope="col">Produkt</th><th scope="col">Angesehen</th><th scope="col">In den Warenkorb</th></tr>
+                </thead>
+                <tbody data-statistik-produkte></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="statistik-aktion"><button class="btn zweit klein" type="button" data-statistik-neu>Neu laden</button></p>
+        </div>
+
+        <button class="btn zweit" type="button" data-logout>Abmelden</button>
+      </div>
+    </section>
+
+    <a class="textlink zurueck" href="index.html#produkte"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Zurück zur Übersicht</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap fuss">
+    <div>
+      <a class="logo" href="index.html" aria-label="Nordlicht Outdoor, Startseite"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 27 12 9l6 10 4-6 8 14z"/><path d="M6 6c4 3 8 3 12 0" stroke="#8FE3C8"/></svg>Nordlicht Outdoor</a>
+      <p>Ausrüstung für Tagestouren. Ein Demo-Shop, alle Daten sind erfunden.</p>
+    </div>
+    <div><h3>Seite</h3><ul><li><a href="index.html#produkte">Produkte</a></li><li><a href="index.html#packliste">Packliste</a></li><li><a href="index.html#ueber-uns">Über uns</a></li></ul></div>
+    <div><h3>Service</h3><ul><li><a href="index.html#service">Versand</a></li><li><a href="index.html#service">Rückgabe</a></li><li><a href="index.html#service">Kontakt</a></li></ul></div>
+    <div><h3>Rechtliches</h3><ul><li><a href="#">Impressum (Platzhalter)</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button class="fuss-knopf" type="button" data-consent-open hidden>Datenschutz-Einstellungen</button></li></ul></div>
+  </div>
+  <div class="fuss-unten">
+    <div class="wrap"><span>© 2026 Nordlicht Outdoor (Demo-Shop, alle Daten erfunden)</span><a class="hoch" href="#top">Nach oben ↑</a></div>
+  </div>
+</footer>
+</body>
+</html>
