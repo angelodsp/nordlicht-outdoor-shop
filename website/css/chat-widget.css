@@ -1,0 +1,195 @@
+/*
+  Nordlicht Outdoor · Shop-Chatbot · chat-widget.css · nach Vorlage Tag 53
+  Aussehen des Chatfensters. Farben aus style.css: Nachtblau für Kopfzeile und eigene Fragen,
+  Tannengrün nur für Buttons und Links. Kontrast: Weiß auf Nachtblau 11,6 : 1, auf Tannengrün 6,0 : 1.
+*/
+
+.kc {
+  --kc-farbe: var(--nachtblau, #1B3A5C);            /* Kopfzeile, eigene Fragen */
+  --kc-knopf: var(--tannengruen, #1F6F5C);          /* Buttons: Chat öffnen, Senden, Schnellfragen */
+  --kc-knopf-hover: var(--tannengruen-dunkel, #185646);
+  --kc-farbe-text: #FFFFFF;     /* Schrift auf --kc-farbe und --kc-knopf */
+  --kc-flaeche: #FFFFFF;        /* Hintergrund des Fensters */
+  --kc-text: var(--text, #222222);                  /* Schrift */
+  --kc-antwort: var(--tint, #E9EEF3);               /* Hintergrund der Antworten */
+  --kc-hinweis: var(--hellgrau, #F7F7F5);           /* Hintergrund des KI-Hinweises */
+  --kc-linie: var(--linie, #E3E5E2);                /* Linien */
+  --kc-leise: #555B61;          /* Nebentext */
+  --kc-fehler: #8A1C1C;         /* Schrift der Fehlermeldungen */
+  --kc-fehler-flaeche: #FDECEC;
+  --kc-ecken: 14px;
+
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 65;   /* über der Meldung (60), unter dem Einwilligungs-Banner (70) */
+  color: var(--kc-text);
+  font: inherit;
+  line-height: 1.45;
+}
+
+.kc *, .kc *::before, .kc *::after { box-sizing: border-box; }
+.kc [hidden] { display: none !important; }
+.kc :focus-visible { outline: 3px solid var(--kc-farbe); outline-offset: 2px; }
+
+/* Knopf unten rechts */
+.kc-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--kc-knopf);
+  color: var(--kc-farbe-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+}
+.kc-knopf:hover { background: var(--kc-knopf-hover); }
+.kc-knopf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.kc-knopf[aria-expanded="true"] { display: none; }
+
+/* Fenster */
+.kc-fenster {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(380px, calc(100vw - 32px));
+  height: min(560px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+  background: var(--kc-flaeche);
+  border: 1px solid var(--kc-linie);
+  border-radius: var(--kc-ecken);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+  overflow: hidden;
+}
+
+.kc-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  background: var(--kc-farbe);
+  color: var(--kc-farbe-text);
+}
+.kc-kopf :focus-visible { outline-color: var(--kc-farbe-text); }
+.kc-titel { margin: 0; font-size: 1rem; font-weight: 700; }
+.kc-untertitel { margin: 0; font-size: .8rem; }
+.kc-schliessen {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.kc-schliessen:hover { background: rgba(255, 255, 255, .16); }
+
+/* KI-Hinweis */
+.kc-hinweis {
+  margin: 0;
+  padding: 9px 16px;
+  font-size: .82rem;
+  background: var(--kc-hinweis);
+  border-bottom: 1px solid var(--kc-linie);
+}
+.kc-hinweis a { color: var(--kc-knopf); font-weight: 600; text-decoration: underline; }
+
+/* Verlauf */
+.kc-verlauf {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kc-blase {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .95rem;
+}
+.kc-frage { align-self: flex-end; background: var(--kc-farbe); color: var(--kc-farbe-text); border-bottom-right-radius: 4px; }
+.kc-antwort { align-self: flex-start; background: var(--kc-antwort); border-bottom-left-radius: 4px; }
+.kc-tippt { color: var(--kc-leise); font-style: italic; }
+.kc-fehler { align-self: stretch; max-width: none; background: var(--kc-fehler-flaeche); color: var(--kc-fehler); font-size: .88rem; }
+
+/* Schnellfragen (Bonus) */
+.kc-schnell { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+.kc-schnell button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--kc-knopf);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--kc-knopf);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+/* Eingabe */
+.kc-form { display: grid; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--kc-linie); }
+.kc-eingabe {
+  width: 100%;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 10px 12px;
+  resize: none;
+  border: 1px solid #8A9096;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--kc-text);
+  font: inherit;
+  font-size: 1rem;   /* mindestens 16 px: sonst zoomt das iPhone beim Tippen */
+}
+.kc-leiste { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kc-zaehler { font-size: .78rem; color: var(--kc-leise); }
+.kc-senden {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--kc-knopf);
+  color: var(--kc-farbe-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kc-senden:hover { background: var(--kc-knopf-hover); }
+.kc-senden:disabled { opacity: .6; cursor: wait; }
+
+.kc-unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Handy: Fenster fast bildschirmfüllend */
+@media (max-width: 480px) {
+  .kc-fenster {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+  }
+}
+
+@media print { .kc { display: none; } }

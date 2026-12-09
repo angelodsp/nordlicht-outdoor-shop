@@ -8,6 +8,7 @@
 <title>Datenschutz – Nordlicht Outdoor</title>
 <!-- Nordlicht Outdoor · Datenschutzerklärung (Platzhalter, als Demo gekennzeichnet). Der Button data-consent-open öffnet das Einwilligungsbanner aus js/tracking.js. -->
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chat-widget.css">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,6 +17,7 @@
 <script src="js/supabase-client.js" defer></script>
 <script src="js/tracking.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/chat-widget.js" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -78,6 +80,13 @@
         </table>
       </div>
       <p>Nur mit Einwilligung kommt dazu: <code>nordlicht-statistik-sitzung</code> mit der zufälligen Sitzungsnummer und der Zeit deiner letzten Aktivität. Beim Widerruf wird der Eintrag gelöscht.</p>
+
+      <h2 id="chat">Chat-Assistent</h2>
+      <p><strong>Was passiert:</strong> Unten rechts kannst du einem KI-Assistenten Fragen zum Shop stellen. Deine Frage geht über unsere Funktion bei Supabase an Anthropic, den Anbieter der KI Claude, die daraus die Antwort erzeugt.</p>
+      <p><strong>Was wir speichern:</strong> je Antwort eine Zeile im Chat-Protokoll mit Frage, Antwort, einer zufälligen Gesprächsnummer, der Seite, Handy oder Desktop, Uhrzeit, Antwortzeit und Kosten. E-Mail-Adressen, Telefonnummern, IBAN und Kartennummern ersetzen wir vorher. Keine IP-Adresse, kein Konto. Bitte gib trotzdem keine persönlichen Daten ein.</p>
+      <p><strong>Wozu:</strong> damit wir Qualität und Kosten des Chats prüfen können.</p>
+      <p><strong>Wie lange:</strong> Frage und Antwort löscht die Datenbank nach 30 Tagen. Die Kennzahlen ohne Text bleiben für Auswertungen.</p>
+      <p><strong>Wo:</strong> in unserer Datenbank bei Supabase in Frankfurt am Main. Lesen können das Protokoll nur wir.</p>
 
       <h2>Kundenkonto</h2>
       <p>Wenn du dich registrierst, speichern wir Vor- und Nachname, E-Mail-Adresse und, wenn du sie einträgst, deine Anschrift. Das Passwort verwaltet der Login-Dienst von Supabase, wir sehen es nie. Grundlage ist der Vertrag mit dir (Art. 6 Abs. 1 Buchst. b DSGVO). Die Daten liegen ebenfalls bei Supabase in Frankfurt.</p>

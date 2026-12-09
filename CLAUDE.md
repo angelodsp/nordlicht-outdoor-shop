@@ -37,6 +37,7 @@ Kurz und freundlich, Kunden mit „du“ ansprechen.
 - Konto: `website/anmelden.html`, `website/registrieren.html`, `website/konto.html` mit `website/js/konto.js`
 - Verwaltung: `website/admin.html` mit `website/js/admin.js` (Produkte, Kunden, Statistik; nur Rolle `admin`, nicht im Menü, `noindex`)
 - Datenschutz: `website/datenschutz.html` (Platzhalter, als Demo gekennzeichnet)
+- Chatbot: `website/js/chat-widget.js` und `website/css/chat-widget.css` (Chatfenster unten rechts, auf jeder Seite), Funktion `supabase/functions/chat/index.ts`, Protokoll `supabase/chat_protokoll.sql`; Regeln und Testfragen in `chatbot-regeln.md` (Quelle der `SYSTEMANWEISUNG`, dort zuerst ändern). Der Claude-Schlüssel steht nur als Secret `ANTHROPIC_API_KEY` in Supabase.
 - Schriften: `website/fonts/`
 - Produktseiten: `website/produkte/`
 - Warenkorb: `website/warenkorb.html`
@@ -53,7 +54,7 @@ Kurz und freundlich, Kunden mit „du“ ansprechen.
 ## Mehrere Seiten
 - Dateinamen klein, mit Bindestrich, Umlaute ausgeschrieben (ä → ae, ö → oe, ü → ue, ß → ss), keine Sonderzeichen. Beispiel: `trekkingstoecke-skarv.html`.
 - Alle Seiten nutzen dieselbe `css/style.css` und `js/app.js`. Unterseiten verweisen mit relativen Pfaden (`../`).
-- Alle Seiten laden in dieser Reihenfolge, alle mit `defer`: `js/vendor/supabase-2.120.0.js`, `js/supabase-config.js`, `js/supabase-client.js`, `js/tracking.js`, `js/app.js`, danach je nach Seite `js/konto.js` oder `js/admin.js`.
+- Alle Seiten laden in dieser Reihenfolge, alle mit `defer`: `js/vendor/supabase-2.120.0.js`, `js/supabase-config.js`, `js/supabase-client.js`, `js/tracking.js`, `js/app.js`, danach je nach Seite `js/konto.js` oder `js/admin.js`, zuletzt `js/chat-widget.js`. Im `<head>` nach `css/style.css` auch `css/chat-widget.css`.
 - Jede Seite hat dieselbe Content-Security-Policy. Verbindungen (`connect-src`) nur zur Supabase-Adresse; ändert sie sich, auf allen Seiten anpassen.
 - Demo-Hinweis, Kopf, Menü und Fuß sind auf allen Seiten gleich. Wer sie ändert, ändert sie auf allen Seiten. Im Menü steht „Anmelden“ (`data-account-link`), im Fuß der Link „Datenschutz“ und der Button „Datenschutz-Einstellungen“ (`data-consent-open`).
 - Jede Seite hat einen eigenen `<title>`, eine eigene `meta description` und genau eine `<h1>`.

@@ -204,6 +204,31 @@ Notizen:
 
 ---
 
+## Etappe 6 · Chatbot · Branch `develop`
+
+Chatfenster unten rechts auf jeder Seite. Weg einer Frage: Chatfenster → Funktion `chat` bei Supabase → Claude-API → zurück. Jede Antwort wird eine Zeile in `chat_protokoll`. Regeln und Testfragen: `chatbot-regeln.md`.
+
+### 6.1 Gebaut · Claude
+- [x] `chatbot-regeln.md`: Systemanweisung und sechs Testfragen, nur mit Angaben aus dem Projekt.
+- [x] `supabase/functions/chat/index.ts`, `supabase/chat_protokoll.sql`, `website/js/chat-widget.js`, `website/css/chat-widget.css`, auf allen 11 Seiten eingebunden.
+- [x] CSP erlaubt die Funktion (`connect-src` Supabase), Pfade in `produkte/` mit `../`.
+
+### 6.2 In Supabase einrichten · du
+- [ ] **SQL Editor > New query**: Inhalt von `supabase/chat_protokoll.sql` einfügen, **Run**.
+- [ ] **Edge Functions > Deploy a new function > Via Editor**: Name `chat`, Inhalt von `supabase/functions/chat/index.ts` einfügen, **Deploy function**.
+- [ ] Bei der Funktion `chat` unter **Details** die JWT-Prüfung (**Verify JWT**) ausschalten, speichern.
+- [ ] **Edge Functions > Secrets**: Key `ANTHROPIC_API_KEY`, Value: dein Claude-Schlüssel, **Save**.
+
+> Achtung: Der Claude-Schlüssel kommt nur in das Secret: nie in eine Datei, einen Commit, den Chat oder einen Screenshot.
+
+### 6.3 Testen · Claude im Browser-Pane
+- [ ] KI-Hinweis sichtbar, die sechs Testfragen aus `chatbot-regeln.md`, 320 px Breite.
+- [ ] **Table Editor > `chat_protokoll`**: je Testfrage eine Zeile.
+
+Notizen:
+
+---
+
 ## Abschlussliste Supabase
 
 - [ ] `schema.sql` ausgeführt
@@ -215,3 +240,6 @@ Notizen:
 - [ ] Zwei Testkonten registriert
 - [ ] `admin.sql` ausgeführt, genau ein Admin
 - [ ] Simulierte Daten gelöscht
+- [ ] `chat_protokoll.sql` ausgeführt
+- [ ] Funktion `chat` deployt, JWT-Prüfung aus
+- [ ] Secret `ANTHROPIC_API_KEY` angelegt
