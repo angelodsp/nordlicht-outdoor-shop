@@ -213,17 +213,21 @@ Chatfenster unten rechts auf jeder Seite. Weg einer Frage: Chatfenster → Funkt
 - [x] `supabase/functions/chat/index.ts`, `supabase/chat_protokoll.sql`, `website/js/chat-widget.js`, `website/css/chat-widget.css`, auf allen 11 Seiten eingebunden.
 - [x] CSP erlaubt die Funktion (`connect-src` Supabase), Pfade in `produkte/` mit `../`.
 
-### 6.2 In Supabase einrichten · du
-- [ ] **SQL Editor > New query**: Inhalt von `supabase/chat_protokoll.sql` einfügen, **Run**.
-- [ ] **Edge Functions > Deploy a new function > Via Editor**: Name `chat`, Inhalt von `supabase/functions/chat/index.ts` einfügen, **Deploy function**.
-- [ ] Bei der Funktion `chat` unter **Details** die JWT-Prüfung (**Verify JWT**) ausschalten, speichern.
-- [ ] **Edge Functions > Secrets**: Key `ANTHROPIC_API_KEY`, Value: dein Claude-Schlüssel, **Save**.
+### 6.2 In Supabase einrichten · du, erledigt
+- [x] **SQL Editor > New query**: Inhalt von `supabase/chat_protokoll.sql` einfügen, **Run**.
+- [x] **Edge Functions > Deploy a new function > Via Editor**: Inhalt von `supabase/functions/chat/index.ts` einfügen, unten bei **Function name** `chat` eintragen, **Deploy function**. Die Adresse oben im Browser muss danach auf `/functions/chat/` enden.
+- [x] Bei der Funktion `chat` im Reiter **Settings** den Schalter **Verify JWT with legacy secret** ausschalten, **Save changes**.
+- [x] **Edge Functions > Secrets**: Key `ANTHROPIC_API_KEY`, Value: dein Claude-Schlüssel, **Save**.
+
+> Achtung: Umbenennen ändert die Adresse nicht. Heißt die Funktion in der Adresse anders (z. B. `swift-action`), die Funktion löschen und mit dem Namen `chat` neu anlegen.
 
 > Achtung: Der Claude-Schlüssel kommt nur in das Secret: nie in eine Datei, einen Commit, den Chat oder einen Screenshot.
 
-### 6.3 Testen · Claude im Browser-Pane
-- [ ] KI-Hinweis sichtbar, die sechs Testfragen aus `chatbot-regeln.md`, 320 px Breite.
-- [ ] **Table Editor > `chat_protokoll`**: je Testfrage eine Zeile.
+### 6.3 Testen · Claude im Browser-Pane, bestanden (09.12.2026)
+- [x] KI-Hinweis mit Datenschutz-Link vor der ersten Frage sichtbar.
+- [x] Alle sechs Testfragen aus `chatbot-regeln.md` wie erwartet beantwortet (lokal, `http://localhost:8002`).
+- [x] 320 px: Fenster füllt den Bildschirm mit 8 px Rand, Senden sichtbar, kein seitliches Scrollen, Escape schließt.
+- [ ] Du: **Table Editor > `chat_protokoll`**: 6 Zeilen aus einem Gespräch, `nachricht_nr` 1 bis 6, `status` ok.
 
 Notizen:
 
@@ -240,6 +244,6 @@ Notizen:
 - [ ] Zwei Testkonten registriert
 - [ ] `admin.sql` ausgeführt, genau ein Admin
 - [ ] Simulierte Daten gelöscht
-- [ ] `chat_protokoll.sql` ausgeführt
-- [ ] Funktion `chat` deployt, JWT-Prüfung aus
-- [ ] Secret `ANTHROPIC_API_KEY` angelegt
+- [x] `chat_protokoll.sql` ausgeführt
+- [x] Funktion `chat` deployt, JWT-Prüfung aus
+- [x] Secret `ANTHROPIC_API_KEY` angelegt
