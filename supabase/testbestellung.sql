@@ -1,16 +1,16 @@
 -- Nordlicht Outdoor · supabase/testbestellung.sql
 -- Legt EINE erfundene Demo-Bestellung für ein Kundenkonto an, damit der Chatbot-Test
 -- „Wo ist meine letzte Bestellung?“ als angemeldeter Kunde etwas findet (Etappe 7 in doku/schritt-fuer-schritt.md).
--- Nur im Supabase SQL Editor ausführen. Den Platzhalter unten nur im SQL Editor durch die Adresse
--- deines KUNDEN-Kontos ersetzen (nicht das Admin-Konto), nicht in dieser Datei speichern.
+-- Nur im Supabase SQL Editor ausführen. Den Platzhalter KONTO-ID (zweimal) nur im SQL Editor durch die
+-- User UID deines KUNDEN-Kontos ersetzen (Authentication > Users, Spalte UID), nicht in dieser Datei speichern.
+-- Die ID statt der E-Mail-Adresse: Sie ist eindeutig, Tippfehler fallen sofort auf.
 -- Hat das Konto schon eine Bestellung, legt das Skript keine weitere an.
 -- Inhalt: 1 × Wanderrucksack Fjell 28, Preis aus products, Versand nach den Regeln in faq.
 
 with kunde as (
   select p.id
   from public.profiles p
-  join auth.users u on u.id = p.id
-  where u.email = 'DEINE-KUNDEN-ADRESSE@example.org'
+  where p.id = 'KONTO-ID'
     and p.role = 'kunde'
     and not exists (select 1 from public.orders o where o.customer_id = p.id)
 ),
@@ -29,8 +29,10 @@ insert into public.order_items (order_id, product_id, quantity, unit_price_cents
 select b.id, a.id, 1, a.price_cents
 from bestellung b cross join artikel a;
 
--- Prüfen: Erwartet ist genau eine Zeile mit deiner Kunden-Adresse.
-select o.id as bestellnummer, u.email, o.status, o.total_cents, o.created_at
-from public.orders o
-join auth.users u on u.id = o.customer_id
-where u.email = 'DEINE-KUNDEN-ADRESSE@example.org';
+-- Prüfen: Erwartet ist eine Zeile mit rolle = kunde und bestellungen = 1.
+-- Keine Zeile: Die ID gibt es nicht. rolle = admin: anderes Konto nehmen.
+select p.id, p.role as rolle, count(o.id) as bestellungen
+from public.profiles p
+left join public.orders o on o.customer_id = p.id
+where p.id = 'KONTO-ID'
+group by p.id, p.role;

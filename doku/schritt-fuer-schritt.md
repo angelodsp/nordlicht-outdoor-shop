@@ -250,13 +250,15 @@ Der Chatbot holt sein Wissen aus der Datenbank, zeigt ein Kontaktformular, kennt
 - [ ] **SQL Editor > New query**: ganzen Inhalt von `supabase/chat_protokoll.sql` einfügen, **Run**. Erwartet: „Success. No rows returned“.
 - [ ] **SQL Editor > New query**: ganzen Inhalt von `supabase/chatbot.sql` einfügen, **Run**. Erwartet: „Success. No rows returned“.
 - [ ] **Edge Functions > chat > Code**: alles markieren und durch den Inhalt von `supabase/functions/chat/index.ts` ersetzen, **Deploy updates**.
-- [ ] Für die Gegenprobe als Kunde: **SQL Editor > New query**: Inhalt von `supabase/testbestellung.sql` einfügen, beide Platzhalter `DEINE-KUNDEN-ADRESSE@example.org` **nur im Editor** durch die Adresse deines Kundenkontos ersetzen, **Run**. Erwartet: eine Zeile mit Bestellnummer und Status `versendet`.
+- [ ] Für die Gegenprobe als Kunde: **Authentication > Users**, beim Kundenkonto die **UID** kopieren. **SQL Editor > New query**: Inhalt von `supabase/testbestellung.sql` einfügen, beide Platzhalter `KONTO-ID` **nur im Editor** durch die UID ersetzen, **Run**. Erwartet: eine Zeile mit `rolle` = `kunde` und `bestellungen` = 1.
 
 > Achtung: Reihenfolge einhalten: erst `chat_protokoll.sql`, dann `chatbot.sql`, dann Deploy. Die neue Funktion schreibt die Spalte `art` und liest die Tabelle `faq`; ohne SQL meldet der Chat „gerade nicht verfügbar“.
 
 > Achtung: Kein neues Secret nötig. Den Publishable und den Secret Key gibt Supabase der Funktion selbst mit. `ANTHROPIC_API_KEY` bleibt, wie er ist.
 
-> Achtung: Die Adresse deines Kundenkontos nicht in `testbestellung.sql` speichern. Das Repository ist öffentlich.
+> Achtung: Die UID nicht in `testbestellung.sql` speichern. Das Repository ist öffentlich.
+
+> Achtung: Mit der E-Mail-Adresse statt der UID legte das Skript im Test keine Bestellung an, ohne Fehlermeldung. Die UID ist eindeutig, ein Tippfehler bricht mit einer Fehlermeldung ab.
 
 ### 7.3 Live-Test · du und Claude
 Lokal (`http://localhost:8002`) und auf GitHub Pages. Jede Frage in einem neuen Gespräch (Seite neu laden), wenn nicht anders angegeben.
