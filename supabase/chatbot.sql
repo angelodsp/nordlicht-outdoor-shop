@@ -43,10 +43,18 @@ alter table public.faq enable row level security;
 revoke all on public.faq from anon, authenticated;
 grant select on public.faq to anon, authenticated;
 
+-- Zwei Regeln wie bei products: Besucher (anon) dürfen private.is_admin() nicht ausführen.
 drop policy if exists "Alle lesen aktive FAQ, Admin alle" on public.faq;
-create policy "Alle lesen aktive FAQ, Admin alle"
+drop policy if exists "Besucher lesen aktive FAQ" on public.faq;
+create policy "Besucher lesen aktive FAQ"
   on public.faq for select
-  to anon, authenticated
+  to anon
+  using (aktiv);
+
+drop policy if exists "Angemeldete lesen aktive FAQ, Admin alle" on public.faq;
+create policy "Angemeldete lesen aktive FAQ, Admin alle"
+  on public.faq for select
+  to authenticated
   using (aktiv or (select private.is_admin()));
 
 -- Startwerte aus der bisherigen Systemanweisung (Quelle: website/index.html, Bereich Service).
