@@ -35,9 +35,9 @@ Kurz und freundlich, Kunden mit „du“ ansprechen.
 - Gemeinsamer Supabase-Client: `website/js/supabase-client.js` (`window.nordlichtDb`, speichert die Anmeldung; Menülink „Anmelden“/„Mein Konto“)
 - Einwilligung und Tracking: `website/js/tracking.js` (Banner, `window.nordlichtTracking.ereignis()`; der ganze Tracking-Code steht nur hier)
 - Konto: `website/anmelden.html`, `website/registrieren.html`, `website/konto.html` mit `website/js/konto.js`
-- Verwaltung: `website/admin.html` mit `website/js/admin.js` (Produkte, Kunden, Statistik; nur Rolle `admin`, nicht im Menü, `noindex`)
+- Verwaltung: `website/admin.html` mit `website/js/admin.js` (Produkte, Kunden, Statistik, Chatbot; nur Rolle `admin`, nicht im Menü, `noindex`)
 - Datenschutz: `website/datenschutz.html` (Platzhalter, als Demo gekennzeichnet)
-- Chatbot: `website/js/chat-widget.js` und `website/css/chat-widget.css` (Chatfenster unten rechts, auf jeder Seite), Funktion `supabase/functions/chat/index.ts`, Protokoll `supabase/chat_protokoll.sql`; Regeln und Testfragen in `chatbot-regeln.md` (Quelle der `SYSTEMANWEISUNG`, dort zuerst ändern). Der Claude-Schlüssel steht nur als Secret `ANTHROPIC_API_KEY` in Supabase.
+- Chatbot: `website/js/chat-widget.js` und `website/css/chat-widget.css` (Chatfenster unten rechts, auf jeder Seite), Funktion `supabase/functions/chat/index.ts` (liest Produkte und `faq` mit dem Publishable Key, eigene Bestellungen nur mit dem Login-Token; Secret Key nur für Protokoll und Anfragen), Protokoll `supabase/chat_protokoll.sql`, FAQ, Anfragen und Auswertungen `supabase/chatbot.sql` (nach `chat_protokoll.sql`), Testbestellung `supabase/testbestellung.sql` (Adresse nur im SQL Editor eintragen); Regeln und Testfragen in `chatbot-regeln.md` (Quelle von `SYSTEMANWEISUNG` und `SYSTEMANWEISUNG_VORSCHLAG`, dort zuerst ändern). Produkte, Preise und FAQ nie in die Systemanweisung. Der Claude-Schlüssel steht nur als Secret `ANTHROPIC_API_KEY` in Supabase.
 - Schriften: `website/fonts/`
 - Produktseiten: `website/produkte/`
 - Warenkorb: `website/warenkorb.html`

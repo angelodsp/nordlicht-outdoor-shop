@@ -82,11 +82,19 @@
       <p>Nur mit Einwilligung kommt dazu: <code>nordlicht-statistik-sitzung</code> mit der zufälligen Sitzungsnummer und der Zeit deiner letzten Aktivität. Beim Widerruf wird der Eintrag gelöscht.</p>
 
       <h2 id="chat">Chat-Assistent</h2>
-      <p><strong>Was passiert:</strong> Unten rechts kannst du einem KI-Assistenten Fragen zum Shop stellen. Deine Frage geht über unsere Funktion bei Supabase an Anthropic, den Anbieter der KI Claude, die daraus die Antwort erzeugt.</p>
-      <p><strong>Was wir speichern:</strong> je Antwort eine Zeile im Chat-Protokoll mit Frage, Antwort, einer zufälligen Gesprächsnummer, der Seite, Handy oder Desktop, Uhrzeit, Antwortzeit und Kosten. E-Mail-Adressen, Telefonnummern, IBAN und Kartennummern ersetzen wir vorher. Keine IP-Adresse, kein Konto. Bitte gib trotzdem keine persönlichen Daten ein.</p>
+      <p><strong>Was passiert:</strong> Unten rechts kannst du einem KI-Assistenten Fragen zum Shop stellen. Deine Frage geht über unsere Funktion bei Supabase an Anthropic, den Anbieter der KI Claude, die daraus die Antwort erzeugt. Dazu gibt die Funktion der KI unsere Produkte und Antworten auf häufige Fragen mit. Bist du angemeldet, gibt sie ihr auch deine letzten fünf Bestellungen mit (Nummer, Datum, Status, Artikel und Beträge), damit der Assistent Fragen dazu beantworten kann. Name, Adresse und E-Mail-Adresse gehen nicht an die KI.</p>
+      <p><strong>Was wir speichern:</strong> je Antwort eine Zeile im Chat-Protokoll mit Frage, Antwort, einer zufälligen Gesprächsnummer, der Seite, Handy oder Desktop, Uhrzeit, Antwortzeit und Kosten. E-Mail-Adressen, Telefonnummern, IBAN und Kartennummern ersetzen wir vorher. Keine IP-Adresse, kein Konto. Bist du angemeldet, speichern wir Frage und Antwort gar nicht, nur die Kennzahlen. Bitte gib trotzdem keine persönlichen Daten ein.</p>
       <p><strong>Wozu:</strong> damit wir Qualität und Kosten des Chats prüfen können.</p>
       <p><strong>Wie lange:</strong> Frage und Antwort löscht die Datenbank nach 30 Tagen. Die Kennzahlen ohne Text bleiben für Auswertungen.</p>
       <p><strong>Wo:</strong> in unserer Datenbank bei Supabase in Frankfurt am Main. Lesen können das Protokoll nur wir.</p>
+
+      <h2 id="kontaktformular">Kontaktformular im Chat</h2>
+      <p><strong>Was passiert:</strong> Möchtest du mit einem Menschen sprechen oder kann der Assistent deine Frage nicht beantworten, erscheint im Chat ein Formular. Du entscheidest selbst, ob du es abschickst.</p>
+      <p><strong>Was wir speichern:</strong> deinen Namen, deine E-Mail-Adresse, dein Anliegen, die Uhrzeit, die Seite und die zufällige Gesprächsnummer des Chats.</p>
+      <p><strong>Wozu:</strong> nur um dir per E-Mail zu antworten. Grundlage ist deine Anfrage (Art. 6 Abs. 1 Buchst. b DSGVO).</p>
+      <p><strong>KI:</strong> Für einen Antwortvorschlag kann unser Team dein Anliegen an Claude von Anthropic geben, ohne Namen und E-Mail-Adresse. Den Vorschlag prüft immer ein Mensch, bevor er dir antwortet.</p>
+      <p><strong>Wie lange:</strong> bis deine Anfrage erledigt ist und danach noch 30 Tage, dann löscht die Datenbank sie.</p>
+      <p><strong>Wo:</strong> in unserer Datenbank bei Supabase in Frankfurt am Main. Lesen können die Anfragen nur wir.</p>
 
       <h2>Kundenkonto</h2>
       <p>Wenn du dich registrierst, speichern wir Vor- und Nachname, E-Mail-Adresse und, wenn du sie einträgst, deine Anschrift. Das Passwort verwaltet der Login-Dienst von Supabase, wir sehen es nie. Grundlage ist der Vertrag mit dir (Art. 6 Abs. 1 Buchst. b DSGVO). Die Daten liegen ebenfalls bei Supabase in Frankfurt.</p>

@@ -4,6 +4,7 @@
 // Daten durch die Rechte (RLS) in der Datenbank: Wer kein Admin ist, bekommt
 // keine fremden Profile und kann keine Preise ändern, auch nicht über die Adresse
 // oder mit verändertem Code. Texte aus der Datenbank nur mit textContent anzeigen.
+// Bereiche: Produkte, Kunden, Statistik, Chatbot (Kosten, Anfragen, Antwortvorschläge).
 
 (function () {
   var seite = document.querySelector('[data-admin-page]');
@@ -383,6 +384,274 @@
     if (event.detail === 'tab-statistik') statistikLaden();
   });
   seite.querySelector('[data-statistik-neu]').addEventListener('click', statistikLaden);
+
+  // ---- Chatbot --------------------------------------------------------------
+  // Zahlen aus den Views chat_admin_uebersicht und chat_admin_gespraeche (die
+  // Datenbank rechnet, security_invoker: nur Admins sehen Werte). Anfragen aus
+  // dem Kontaktformular mit Status offen/erledigt. Den Antwortvorschlag schreibt
+  // die Funktion "chat" (prüft Token und Rolle); gesendet wird nichts.
+
+  var dollar = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  var chatbotLaeuft = false;
+
+  function istBetrag(n) {
+    return typeof n === 'number' && isFinite(n) && n >= 0;
+  }
+
+  function usd(n) {
+    return istBetrag(n) ? dollar.format(n) : '–';
+  }
+
+  function istGueltigeUebersicht(u) {
+    var felder = ['kosten_heute_usd', 'kosten_monat_usd', 'hochrechnung_monat_usd', 'gespraeche_monat',
+      'kosten_je_gespraech_usd', 'teuerstes_gespraech_usd', 'aufrufe_monat', 'vorschlaege_monat',
+      'probleme_monat', 'tokens_eingabe_monat', 'tokens_ausgabe_monat', 'tokens_cache_lesen_monat',
+      'tokens_cache_schreiben_monat', 'anfragen_offen'];
+    return u !== null && typeof u === 'object' && felder.every(function (f) { return istBetrag(u[f]); });
+  }
+
+  function uebersichtZeigen(u) {
+    var kosten = seite.querySelector('[data-chatbot-kosten]');
+    kosten.textContent = '';
+    [
+      kachel('Kosten heute', usd(u.kosten_heute_usd)),
+      kachel('Kosten im Monat', usd(u.kosten_monat_usd), 'bisher, alle Aufrufe von Claude'),
+      kachel('Hochrechnung Monat', usd(u.hochrechnung_monat_usd), 'wenn es so weitergeht'),
+      kachel('Je Gespräch', usd(u.kosten_je_gespraech_usd), 'Durchschnitt im Monat'),
+      kachel('Teuerstes Gespräch', usd(u.teuerstes_gespraech_usd), 'im Monat')
+    ].forEach(function (k) { kosten.appendChild(k); });
+
+    var nutzung = seite.querySelector('[data-chatbot-nutzung]');
+    nutzung.textContent = '';
+    [
+      kachel('Gespräche', zahl.format(u.gespraeche_monat)),
+      kachel('Aufrufe von Claude', zahl.format(u.aufrufe_monat),
+        'davon ' + zahl.format(u.vorschlaege_monat) + ' Antwortvorschläge'),
+      kachel('Fehlerquote', quote(u.probleme_monat, u.aufrufe_monat),
+        zahl.format(u.probleme_monat) + ' von ' + zahl.format(u.aufrufe_monat) + ' Aufrufen nicht ok'),
+      kachel('Tokens Eingabe', zahl.format(u.tokens_eingabe_monat)),
+      kachel('Tokens Ausgabe', zahl.format(u.tokens_ausgabe_monat), 'mit Nachdenken des Modells'),
+      kachel('Tokens Cache', zahl.format(u.tokens_cache_lesen_monat + u.tokens_cache_schreiben_monat),
+        zahl.format(u.tokens_cache_lesen_monat) + ' gelesen · ' + zahl.format(u.tokens_cache_schreiben_monat) + ' geschrieben'),
+      kachel('Offene Anfragen', zahl.format(u.anfragen_offen))
+    ].forEach(function (k) { nutzung.appendChild(k); });
+  }
+
+  function gespraecheZeigen(liste) {
+    var tbody = seite.querySelector('[data-chatbot-gespraeche]');
+    tbody.textContent = '';
+    var gueltig = (Array.isArray(liste) ? liste : []).filter(function (g) {
+      return g && typeof g.beginn === 'string' && istZahl(g.fragen) && istBetrag(g.kosten_usd);
+    });
+    if (gueltig.length === 0) {
+      var leer = element('tr');
+      var zelle = element('td', '', 'Noch keine Gespräche in diesem Monat.');
+      zelle.colSpan = 6;
+      leer.appendChild(zelle);
+      tbody.appendChild(leer);
+      return;
+    }
+    gueltig.forEach(function (g) {
+      var zeile = element('tr');
+      var beginn = new Date(g.beginn);
+      var kopf = element('th', '', isNaN(beginn) ? '–' : zeit.format(beginn));
+      kopf.scope = 'row';
+      zeile.appendChild(kopf);
+      zeile.appendChild(element('td', '', zahl.format(g.fragen)));
+      zeile.appendChild(element('td', '', istZahl(g.tokens_eingabe) ? zahl.format(g.tokens_eingabe) : '–'));
+      zeile.appendChild(element('td', '', istZahl(g.tokens_ausgabe) ? zahl.format(g.tokens_ausgabe) : '–'));
+      zeile.appendChild(element('td', '', usd(g.kosten_usd)));
+      zeile.appendChild(element('td', '', istZahl(g.probleme) ? zahl.format(g.probleme) : '–'));
+      tbody.appendChild(zeile);
+    });
+  }
+
+  function istGueltigeAnfrage(a) {
+    return a && istZahl(a.id) && typeof a.name === 'string' && typeof a.email === 'string' &&
+      typeof a.anliegen === 'string' && typeof a.erstellt_am === 'string' &&
+      (a.status === 'offen' || a.status === 'erledigt');
+  }
+
+  // Fehlermeldung aus der Antwort der Funktion lesen (bei Status 4xx/5xx).
+  function funktionsFehler(fehler) {
+    var antwortF = fehler && fehler.context;
+    if (antwortF && typeof antwortF.json === 'function') {
+      return antwortF.json().then(function (d) {
+        return d && typeof d.fehler === 'string' ? d.fehler : 'Der Vorschlag ließ sich gerade nicht erzeugen.';
+      }, function () { return 'Der Vorschlag ließ sich gerade nicht erzeugen.'; });
+    }
+    return Promise.resolve('Der Vorschlag ließ sich gerade nicht erzeugen.');
+  }
+
+  function anfrageKarte(a, meldungA) {
+    var li = element('li', 'anfrage' + (a.status === 'erledigt' ? ' ist-erledigt' : ''));
+    var kopfA = element('div', 'anfrage-kopf');
+    var datum = new Date(a.erstellt_am);
+    kopfA.appendChild(element('h4', 'anfrage-titel', 'Anfrage ' + a.id + ' · ' + (isNaN(datum) ? '' : zeit.format(datum) + ' Uhr')));
+    var status = element('span', 'anfrage-status', a.status === 'erledigt' ? 'Erledigt' : 'Offen');
+    kopfA.appendChild(status);
+    li.appendChild(kopfA);
+
+    var wer = element('p', 'anfrage-wer');
+    wer.appendChild(document.createTextNode(a.name + ' · '));
+    var mail = element('a', '', a.email);
+    mail.href = 'mailto:' + encodeURIComponent(a.email).replace(/%40/g, '@');
+    wer.appendChild(mail);
+    li.appendChild(wer);
+    li.appendChild(element('p', 'anfrage-text', a.anliegen));
+
+    var aktionen = element('div', 'anfrage-aktionen');
+    var vorschlagKnopf = element('button', 'btn klein', 'Antwortvorschlag');
+    vorschlagKnopf.type = 'button';
+    var statusKnopf = element('button', 'btn zweit klein', a.status === 'erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren');
+    statusKnopf.type = 'button';
+    aktionen.appendChild(vorschlagKnopf);
+    aktionen.appendChild(statusKnopf);
+    li.appendChild(aktionen);
+
+    var bereich = element('div', 'anfrage-vorschlag');
+    bereich.hidden = true;
+    var feldId = 'vorschlag-' + a.id;
+    var lab = element('label', '', 'Antwortvorschlag (bearbeitbar, wird nicht gesendet)');
+    lab.htmlFor = feldId;
+    var text = element('textarea');
+    text.id = feldId;
+    text.rows = 8;
+    var kopieren = element('button', 'btn zweit klein', 'Text kopieren');
+    kopieren.type = 'button';
+    bereich.appendChild(lab);
+    bereich.appendChild(text);
+    bereich.appendChild(kopieren);
+    li.appendChild(bereich);
+
+    statusKnopf.addEventListener('click', function () {
+      var neu = a.status === 'erledigt' ? 'offen' : 'erledigt';
+      statusKnopf.disabled = true;
+      db.from('anfragen').update({ status: neu }).eq('id', a.id).select('id').then(function (r) {
+        statusKnopf.disabled = false;
+        if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+          if (r.error) console.error('Status nicht gespeichert:', r.error.code, r.error.message);
+          sagen(meldungA, 'Der Status ließ sich nicht speichern. Nur Admins dürfen Anfragen ändern.');
+          return;
+        }
+        a.status = neu;
+        li.classList.toggle('ist-erledigt', neu === 'erledigt');
+        status.textContent = neu === 'erledigt' ? 'Erledigt' : 'Offen';
+        statusKnopf.textContent = neu === 'erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren';
+        sagen(meldungA, 'Anfrage ' + a.id + (neu === 'erledigt' ? ' ist erledigt.' : ' ist wieder offen.'));
+      }, function (e) {
+        statusKnopf.disabled = false;
+        console.error('Status nicht gespeichert:', e);
+        sagen(meldungA, 'Der Status ließ sich nicht speichern. Die Datenbank antwortet nicht.');
+      });
+    });
+
+    vorschlagKnopf.addEventListener('click', function () {
+      vorschlagKnopf.disabled = true;
+      sagen(meldungA, 'Claude schreibt einen Vorschlag für Anfrage ' + a.id + ' …');
+      db.functions.invoke('chat', { body: { typ: 'vorschlag', anfrage_id: a.id } }).then(function (r) {
+        vorschlagKnopf.disabled = false;
+        if (r.error) {
+          return funktionsFehler(r.error).then(function (t) { sagen(meldungA, t); });
+        }
+        if (!r.data || typeof r.data.vorschlag !== 'string') {
+          sagen(meldungA, 'Der Vorschlag hat ein unerwartetes Format.');
+          return;
+        }
+        text.value = r.data.vorschlag;
+        bereich.hidden = false;
+        text.focus();
+        sagen(meldungA, 'Vorschlag für Anfrage ' + a.id + ' ist da. Bitte prüfen und selbst per E-Mail antworten.' +
+          (r.data.abgeschnitten ? ' Der Text wurde gekürzt.' : ''));
+      }, function (e) {
+        vorschlagKnopf.disabled = false;
+        console.error('Vorschlag:', e);
+        sagen(meldungA, 'Der Vorschlag ließ sich gerade nicht erzeugen.');
+      });
+    });
+
+    kopieren.addEventListener('click', function () {
+      if (!navigator.clipboard) {
+        text.select();
+        sagen(meldungA, 'Text markiert. Kopieren mit Strg+C.');
+        return;
+      }
+      navigator.clipboard.writeText(text.value).then(function () {
+        sagen(meldungA, 'Text kopiert.');
+      }, function () {
+        text.select();
+        sagen(meldungA, 'Text markiert. Kopieren mit Strg+C.');
+      });
+    });
+
+    return li;
+  }
+
+  function anfragenZeigen(liste) {
+    var ul = seite.querySelector('[data-anfragen-liste]');
+    var meldungA = seite.querySelector('[data-anfragen-meldung]');
+    ul.textContent = '';
+    sagen(meldungA, '');
+    var gueltig = (Array.isArray(liste) ? liste : []).filter(istGueltigeAnfrage);
+    if (gueltig.length === 0) {
+      ul.appendChild(element('li', 'anfrage-leer', 'Noch keine Anfragen.'));
+      return;
+    }
+    gueltig.forEach(function (a) { ul.appendChild(anfrageKarte(a, meldungA)); });
+  }
+
+  function chatbotLaden() {
+    if (chatbotLaeuft) return;
+    chatbotLaeuft = true;
+    var meldungC = seite.querySelector('[data-chatbot-meldung]');
+    var inhalt = seite.querySelector('[data-chatbot-inhalt]');
+    var knopf = seite.querySelector('[data-chatbot-neu]');
+    knopf.disabled = true;
+    sagen(meldungC, 'Die Zahlen werden geladen …');
+
+    Promise.all([
+      db.from('chat_admin_uebersicht').select('*').maybeSingle(),
+      db.from('chat_admin_gespraeche').select('beginn, fragen, tokens_eingabe, tokens_ausgabe, kosten_usd, probleme').limit(5),
+      db.from('anfragen').select('id, erstellt_am, name, email, anliegen, status')
+        .order('status', { ascending: false }).order('erstellt_am', { ascending: false }).limit(50)
+    ]).then(function (r) {
+      chatbotLaeuft = false;
+      knopf.disabled = false;
+      var fehler = r[0].error || r[1].error || r[2].error;
+      if (fehler) {
+        console.error('Chatbot-Zahlen nicht geladen:', fehler.code, fehler.message);
+        inhalt.hidden = true;
+        if (fehler.code === '42P01' || fehler.code === 'PGRST205') {
+          sagen(meldungC, 'Tabellen oder Auswertungen fehlen. Bitte supabase/chat_protokoll.sql und supabase/chatbot.sql im SQL Editor ausführen.');
+        } else if (fehler.code === '42501') {
+          sagen(meldungC, 'Keine Berechtigung: Der Bereich Chatbot ist nur für Admins.');
+        } else {
+          sagen(meldungC, 'Die Zahlen lassen sich gerade nicht laden.');
+        }
+        return;
+      }
+      if (!istGueltigeUebersicht(r[0].data)) {
+        inhalt.hidden = true;
+        sagen(meldungC, 'Die Auswertung hat ein unerwartetes Format.');
+        return;
+      }
+      uebersichtZeigen(r[0].data);
+      gespraecheZeigen(r[1].data);
+      anfragenZeigen(r[2].data);
+      inhalt.hidden = false;
+      sagen(meldungC, 'Zahlen geladen. Offene Anfragen: ' + zahl.format(r[0].data.anfragen_offen) + '.');
+    }, function (e) {
+      chatbotLaeuft = false;
+      knopf.disabled = false;
+      console.error('Chatbot-Zahlen nicht geladen:', e);
+      sagen(meldungC, 'Die Zahlen lassen sich gerade nicht laden. Die Datenbank antwortet nicht.');
+    });
+  }
+
+  seite.addEventListener('nordlicht:tab', function (event) {
+    if (event.detail === 'tab-chatbot') chatbotLaden();
+  });
+  seite.querySelector('[data-chatbot-neu]').addEventListener('click', chatbotLaden);
 
   // ---- Abmelden -----------------------------------------------------------
 

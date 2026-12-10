@@ -171,6 +171,49 @@
 .kc-senden:hover { background: var(--kc-knopf-hover); }
 .kc-senden:disabled { opacity: .6; cursor: wait; }
 
+/* Kontaktformular im Verlauf */
+.kc-formular {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--kc-linie);
+  border-left: 4px solid var(--kc-farbe);
+  border-radius: 12px;
+  background: var(--kc-flaeche);
+}
+.kc-formular-titel { margin: 0; color: var(--kc-farbe); font-weight: 700; }
+.kc-feld { display: grid; gap: 4px; }
+.kc-feld label { font-size: .88rem; font-weight: 600; }
+.kc-feld input,
+.kc-feld textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #8A9096;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--kc-text);
+  font: inherit;
+  font-size: 1rem;   /* mindestens 16 px: sonst zoomt das iPhone beim Tippen */
+}
+.kc-feld textarea { resize: vertical; min-height: 72px; }
+.kc-feld [aria-invalid="true"] { border: 2px solid var(--kc-fehler); }
+.kc-formular-hinweis { margin: 0; font-size: .8rem; color: var(--kc-leise); }
+.kc-formular-hinweis a { color: var(--kc-knopf); font-weight: 600; }
+.kc-formular-meldung { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--kc-fehler-flaeche); color: var(--kc-fehler); font-size: .88rem; }
+.kc-formular-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.kc-abbrechen {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--kc-knopf);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--kc-knopf);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .kc-unsichtbar {
   position: absolute;
   width: 1px;

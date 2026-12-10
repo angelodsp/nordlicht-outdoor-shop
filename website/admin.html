@@ -67,6 +67,7 @@
           <button class="tab" type="button" role="tab" id="tab-produkte" aria-controls="panel-produkte" aria-selected="true">Produkte</button>
           <button class="tab" type="button" role="tab" id="tab-kunden" aria-controls="panel-kunden" aria-selected="false" tabindex="-1">Kunden</button>
           <button class="tab" type="button" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+          <button class="tab" type="button" role="tab" id="tab-chatbot" aria-controls="panel-chatbot" aria-selected="false" tabindex="-1">Chatbot</button>
         </div>
 
         <div class="tab-panel" role="tabpanel" id="panel-produkte" aria-labelledby="tab-produkte" tabindex="0">
@@ -117,6 +118,36 @@
             </div>
           </div>
           <p class="statistik-aktion"><button class="btn zweit klein" type="button" data-statistik-neu>Neu laden</button></p>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-chatbot" aria-labelledby="tab-chatbot" tabindex="0" hidden>
+          <h2>Chatbot</h2>
+          <p>Jeder Aufruf von Claude steht mit Tokens und Kosten im Chat-Protokoll, auch Fehler. Kosten in US-Dollar, Tag und Monat nach deutscher Zeit. Fragen und Antworten löscht die Datenbank nach 30 Tagen, die Kennzahlen bleiben.</p>
+          <p class="konto-hinweis" role="status" data-chatbot-meldung hidden></p>
+          <div data-chatbot-inhalt hidden>
+            <h3>Kosten</h3>
+            <ul class="kacheln" data-chatbot-kosten></ul>
+
+            <h3>Nutzung im Monat</h3>
+            <ul class="kacheln" data-chatbot-nutzung></ul>
+
+            <h3>Teuerste Gespräche im Monat</h3>
+            <div class="tabelle-rahmen">
+              <table class="tabelle">
+                <caption class="sr-only">Die fünf teuersten Gespräche im laufenden Monat</caption>
+                <thead>
+                  <tr><th scope="col">Beginn</th><th scope="col">Fragen</th><th scope="col">Tokens Eingabe</th><th scope="col">Tokens Ausgabe</th><th scope="col">Kosten</th><th scope="col">Probleme</th></tr>
+                </thead>
+                <tbody data-chatbot-gespraeche></tbody>
+              </table>
+            </div>
+
+            <h3>Anfragen aus dem Kontaktformular</h3>
+            <p>Den Antwortvorschlag schreibt Claude. Gesendet wird nichts: Du prüfst den Text, änderst ihn und antwortest selbst per E-Mail. Erledigte Anfragen löscht die Datenbank 30 Tage nach der Erledigung.</p>
+            <p class="formular-meldung" role="status" data-anfragen-meldung hidden></p>
+            <ul class="anfragen" data-anfragen-liste></ul>
+          </div>
+          <p class="statistik-aktion"><button class="btn zweit klein" type="button" data-chatbot-neu>Neu laden</button></p>
         </div>
 
         <button class="btn zweit" type="button" data-logout>Abmelden</button>

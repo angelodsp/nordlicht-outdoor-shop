@@ -1,12 +1,12 @@
 # Datenmodell Nordlicht Outdoor
 
-Demo-Shop im Kurs, alle Daten erfunden. Stand: 04.12.2026.
+Demo-Shop im Kurs, alle Daten erfunden. Stand: 10.12.2026.
 
 Dieses Dokument ist der Plan für die Datenbank des Shops. Änderungen am Datenmodell kommen zuerst hierher, dann in die Datenbank.
 
-Grundlage: Steckbrief, Produktseiten, Warenkorb und Demo-Bestellung. Seit 02.12.2026 dazu: Login, Registrierung und Rechte (Abschnitte 5 und 6). Seit 04.12.2026 dazu: Tracking mit Einwilligung (Abschnitt 7), Plan in `implementierungsplan.md`.
+Grundlage: Steckbrief, Produktseiten, Warenkorb und Demo-Bestellung. Seit 02.12.2026 dazu: Login, Registrierung und Rechte (Abschnitte 5 und 6). Seit 04.12.2026 dazu: Tracking mit Einwilligung (Abschnitt 7), Plan in `implementierungsplan.md`. Seit 10.12.2026 dazu: Chatbot mit Protokoll, FAQ und Anfragen (Abschnitt 8), Regeln in `chatbot-regeln.md`.
 
-Umsetzung für Supabase: `supabase/schema.sql` (Tabellen, Schlüssel, Prüfregeln, Rechte), `supabase/seed.sql` (Produkte) und `supabase/tracking.sql` (Tracking, läuft nach `schema.sql`). Alle drei Dateien dürfen mehrfach laufen. `seed.sql` legt nur fehlende Produkte an; vorhandene Produkte (z. B. vom Admin geänderte Preise oder deaktivierte Produkte) bleiben unverändert.
+Umsetzung für Supabase: `supabase/schema.sql` (Tabellen, Schlüssel, Prüfregeln, Rechte), `supabase/seed.sql` (Produkte) und `supabase/tracking.sql` (Tracking, läuft nach `schema.sql`), für den Chatbot `supabase/chat_protokoll.sql` und danach `supabase/chatbot.sql`. Alle Dateien dürfen mehrfach laufen. `seed.sql` legt nur fehlende Produkte an; vorhandene Produkte (z. B. vom Admin geänderte Preise oder deaktivierte Produkte) bleiben unverändert.
 
 ## 1. Überblick
 
@@ -17,6 +17,9 @@ Umsetzung für Supabase: `supabase/schema.sql` (Tabellen, Schlüssel, Prüfregel
 | `orders` | Bestellungen | Warenkorb und Demo-Bestellung |
 | `order_items` | Bestellpositionen: welches Produkt, wie viel, zu welchem Preis | Warenkorb |
 | `tracking_events` | Ereignisse der Statistik, nur mit Einwilligung, ohne Personenbezug | Banner und `js/tracking.js` |
+| `chat_protokoll` | eine Zeile je Aufruf von Claude: Kennzahlen, Kosten, ohne Login auch Frage und Antwort | Funktion `chat` |
+| `faq` | häufige Fragen: Versand, Rückgabe, Kontakt; Wissen des Chatbots | Service-Bereich der Startseite |
+| `anfragen` | Anfragen aus dem Kontaktformular im Chat | Chatfenster (`js/chat-widget.js`) |
 
 Passwörter stehen in keiner dieser Tabellen. Konten mit E-Mail-Adresse und Passwort verwaltet der Login-Dienst der Datenbank (Supabase Auth, Tabelle `auth.users`).
 
@@ -189,6 +192,7 @@ Was `value_cents` je Ereignis bedeutet:
 | Steht in einer Zelle mehr als ein Wert, als Liste oder zusammengesetzt? | Nein. Vor- und Nachname stehen getrennt, die Adresse in Straße, Postleitzahl und Ort; jedes Produkt einer Bestellung hat eine eigene Zeile in `order_items`. Straße und Hausnummer bleiben zusammen, weil der Shop sie nie getrennt braucht. Ausnahme mit Absicht: `details` sammelt technische Daten, die nur angezeigt und nicht ausgewertet werden. |
 | Steht dieselbe Angabe in mehreren Zeilen? | Nein. Name und Adresse stehen nur in `profiles`, Produktname und Preis nur in `products`. Ausnahmen mit Absicht: `unit_price_cents` (Preis beim Kauf), `shipping_cents` und `total_cents` (wie ein Beleg); `tracking_events.value_cents` (Wert zum Zeitpunkt des Ereignisses, auch wenn sich der Preis später ändert). Der Produktname steht nicht in `tracking_events`, nur die Artikelnummer. |
 | Hängt eine Spalte nur an einem Teil des Schlüssels? | Nein. In `order_items` hängen `quantity` und `unit_price_cents` an Bestellung und Produkt zusammen; Produktname und Preis stehen in `products`. |
+| Steht in `anfragen.name` mehr als ein Wert? | Ja, mit Absicht: Vor- und Nachname in einem Feld, wie die Person ihn eingibt. Er dient nur der Anrede in der Antwort, wird nie sortiert oder ausgewertet und hängt an keinem Konto. Die Anfrage ist ein Beleg wie eine E-Mail. |
 | Hängt eine Spalte an einer anderen Spalte statt am Schlüssel? | Nein. Name und Adresse gehören zum Kunden und stehen in `profiles`; die Bestellung kennt den Kunden nur über `customer_id`. |
 
 ## 5. Rechte (Zeilenschutz)
@@ -202,6 +206,9 @@ Jede Tabelle hat Zeilenschutz (Row Level Security). Die Datenbank prüft bei jed
 | `orders` | – | eigene lesen | alle lesen |
 | `order_items` | – | Positionen eigener Bestellungen lesen | alle lesen |
 | `tracking_events` | eintragen (nur die 5 gesendeten Spalten) | eintragen (nur die 5 gesendeten Spalten) | nicht eintragen; alle lesen und löschen |
+| `chat_protokoll` | – | – | alle lesen |
+| `faq` | aktive lesen | aktive lesen | alle lesen; ändern im Table Editor |
+| `anfragen` | – | – | alle lesen, nur `status` ändern |
 
 - Admin ist, wer in `profiles.role` den Wert `admin` hat. Die Rolle steht nur dort.
 - Die Rolle wird nur im SQL Editor vergeben: `update public.profiles set role = 'admin' where id = '…';`. Angemeldete dürfen nur die Spalten `first_name`, `last_name`, `street`, `postal_code` und `city` ändern, nie `role`.
@@ -226,7 +233,115 @@ Jede Tabelle hat Zeilenschutz (Row Level Security). Die Datenbank prüft bei jed
 - Simulierte Daten (Prüfskripte in `werkzeuge/`) haben Sitzungsnummern, die mit `00000000-0000-4000-` beginnen, und lassen sich so getrennt von echten Besuchen löschen.
 - Grenze: Mit dem öffentlichen Publishable Key kann jeder Ereignisse eintragen. Die Prüfregeln begrenzen das, verhindern es nicht.
 
-## 8. Prüfliste
+## 8. Chatbot
+
+Weg einer Frage: Chatfenster → Funktion `chat` (Supabase Edge Function) → Claude bei Anthropic → zurück. Regeln und Systemanweisung in `chatbot-regeln.md`.
+
+Die drei Tabellen sind nicht über Fremdschlüssel mit den anderen verbunden. `anfragen.gespraech_id` und `chat_protokoll.gespraech_id` tragen dieselbe zufällige Gesprächsnummer; das ist ein Hinweis zum Nachsehen, kein Schlüssel, denn ein Gespräch hat viele Protokollzeilen.
+
+```mermaid
+erDiagram
+    chat_protokoll }o..o| anfragen : "gleiche gespraech_id"
+
+    chat_protokoll {
+        bigint id PK
+        timestamptz erstellt_am
+        uuid gespraech_id "zufällig, je Gespräch"
+        integer nachricht_nr
+        text art "chat oder vorschlag"
+        text status "ok, abgeschnitten, abgelehnt, ..."
+        text modell
+        integer tokens_eingabe
+        integer tokens_ausgabe
+        numeric kosten_usd
+        text frage "nur ohne Login, 30 Tage"
+        text antwort "nur ohne Login, 30 Tage"
+    }
+    faq {
+        bigint id PK
+        text thema "eindeutig, z. B. versand"
+        text frage
+        text antwort
+        integer reihenfolge
+        boolean aktiv
+        timestamptz erstellt_am
+    }
+    anfragen {
+        bigint id PK
+        timestamptz erstellt_am
+        uuid gespraech_id "kann leer sein"
+        text name
+        text email
+        text anliegen "10 bis 1000 Zeichen"
+        text seite
+        text status "offen oder erledigt"
+        timestamptz erledigt_am "setzt die Datenbank"
+    }
+```
+
+### chat_protokoll (Chat-Protokoll)
+
+Eine Zeile je Aufruf von Claude, auch bei Fehlern. Schreibt nur die Funktion `chat` mit dem Secret Key. Alle Spalten mit Kommentaren in `supabase/chat_protokoll.sql`; neu am 10.12.2026:
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `art` | text | Pflicht, Standard `chat`: `chat` (Antwort im Chatfenster) oder `vorschlag` (Antwortvorschlag in der Verwaltung) | `chat` |
+| `status` | text | zusätzlich erlaubt: `abgelehnt` (Claude lehnt die Antwort ab) | `ok` |
+
+- Ist ein Kunde angemeldet, bleiben `frage` und `antwort` leer, weil darin Bestelldaten stehen können. Bei `vorschlag` ebenso.
+- Texte löscht die Datenbank nach 30 Tagen (Trigger), Kennzahlen bleiben.
+
+### faq (Häufige Fragen)
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | Primärschlüssel, vergibt die Datenbank | 1 |
+| `thema` | text | Pflicht, eindeutig; Kleinbuchstaben, Ziffern und Bindestriche | `versand` |
+| `frage` | text | Pflicht, 1 bis 300 Zeichen | Was kostet der Versand und wie lange dauert er? |
+| `antwort` | text | Pflicht, 1 bis 1000 Zeichen | Der Versand kostet 4,90 €, ab 50 € … |
+| `reihenfolge` | integer | Pflicht, Standard 0; kleinere Zahl zuerst | 10 |
+| `aktiv` | boolean | Pflicht, Standard wahr; nur aktive sind öffentlich | wahr |
+| `erstellt_am` | timestamptz | Pflicht, Standard: jetzt | wird automatisch gesetzt |
+
+Startwerte: `versand`, `rueckgabe`, `kontakt` aus dem Service-Bereich der Startseite (bisher in der Systemanweisung).
+
+### anfragen (Kontaktformular)
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | Primärschlüssel, vergibt die Datenbank | 1 |
+| `erstellt_am` | timestamptz | Pflicht, Standard: jetzt | wird automatisch gesetzt |
+| `gespraech_id` | uuid | freiwillig; Gesprächsnummer des Chats | 3f1c…-4…-… |
+| `name` | text | Pflicht, 2 bis 100 Zeichen (Ausnahme vom atomaren Wert, Abschnitt 4) | Mia Beispiel |
+| `email` | text | Pflicht, höchstens 254 Zeichen, Form `…@….…` | mia@example.org |
+| `anliegen` | text | Pflicht, 10 bis 1000 Zeichen | Meine Bestellung ist noch nicht da. |
+| `seite` | text | freiwillig; Pfad ab `/`, höchstens 200 Zeichen | `/produkte/regenjacke-fonna.html` |
+| `status` | text | Pflicht, Standard `offen`: `offen` oder `erledigt` | `offen` |
+| `erledigt_am` | timestamptz | setzt die Datenbank beim Wechsel auf `erledigt`, leer bei `offen` | wird automatisch gesetzt |
+
+- Schreiben nur die Funktion `chat` nach Prüfung der Eingaben (Secret Key). Besucher dürfen weder lesen noch direkt schreiben.
+- Löschen: Bei jeder neuen Anfrage löscht die Datenbank alle Anfragen, die seit mehr als 30 Tagen erledigt sind (Trigger).
+
+### Auswertungen für die Verwaltung
+
+Views mit `security_invoker`: Sie laufen mit den Rechten des Aufrufers, also zählen nur für Admins. Besucher dürfen sie nicht abfragen.
+
+| View | Inhalt |
+|---|---|
+| `chat_admin_uebersicht` | eine Zeile: Kosten heute und im Monat, Hochrechnung, je Gespräch (Durchschnitt, teuerstes), Tokens für Eingabe, Ausgabe und Cache, Fehlerquote, offene Anfragen |
+| `chat_admin_gespraeche` | Gespräche im laufenden Monat, teuerste zuerst |
+| `chat_kosten_je_gespraech`, `chat_kosten_je_tag` | aus der Vorlage, für den Table Editor |
+
+### Wer liest was mit welchem Schlüssel
+
+| Daten | Schlüssel in der Funktion `chat` |
+|---|---|
+| aktive Produkte und FAQ | Publishable Key, Regeln wie für Besucher |
+| eigene Bestellungen | Publishable Key plus Login-Token des Kunden; RLS liefert nur seine, zusätzlich Filter auf die eigene ID |
+| Rolle und Anfrage beim Antwortvorschlag | Publishable Key plus Login-Token des Admins |
+| Protokoll schreiben, Anfrage speichern | Secret Key |
+
+## 9. Prüfliste
 
 - [x] Jede Tabelle hat einen Primärschlüssel.
 - [x] Beziehungen laufen über Fremdschlüssel; n : m über die Zwischentabelle `order_items`.
@@ -237,8 +352,9 @@ Jede Tabelle hat Zeilenschutz (Row Level Security). Die Datenbank prüft bei jed
 - [x] Jede Linie im ER-Diagramm in beide Richtungen gelesen.
 - [x] Zeilenschutz auf allen Tabellen, Rechte ausdrücklich vergeben (Abschnitt 5).
 - [x] Tracking ohne Personenbezug: keine Verbindung zu `profiles`, keine IP, keine Konto-ID; Zeit setzt die Datenbank; Löschen nach 30 Tagen (Abschnitt 7).
+- [x] Chatbot: Zeilenschutz auf `chat_protokoll`, `faq` und `anfragen`; Auswertungen mit `security_invoker`; Löschfristen für Texte und erledigte Anfragen (Abschnitt 8).
 
-## 9. Erledigt und offen
+## 10. Erledigt und offen
 
 Erledigt am 02.12.2026:
 - Login: `profiles.id` ist die ID des Login-Kontos (1 : 1); beim Registrieren legt die Datenbank das Profil automatisch an (Abschnitt 6).
@@ -248,6 +364,9 @@ Erledigt am 02.12.2026:
 Erledigt am 04.12.2026:
 - Tracking: Tabelle `tracking_events`, Rechte, Prüfregeln und Löschen nach 30 Tagen (Abschnitte 3, 5 und 7).
 - Statistik: Funktion `tracking_statistik()` in `supabase/tracking.sql`, zählt in der Datenbank, nur für den Admin (Abschnitt 7).
+
+Erledigt am 10.12.2026:
+- Chatbot: `chat_protokoll.art`, Tabellen `faq` und `anfragen`, Auswertungen für die Verwaltung (Abschnitt 8).
 
 Offen:
 - Beispieldaten: erfundene Testkunden mit E-Mail-Adressen auf `example.org`.

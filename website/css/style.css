@@ -299,6 +299,23 @@ h2 { margin: 0; color: var(--nachtblau); font-size: clamp(2rem, 3.8vw, 3rem); li
 .balken-fuellung { display: block; height: 100%; width: var(--anteil, 0%); min-width: 2px; border-radius: 999px; background: var(--nachtblau); }
 .statistik-aktion { margin: 20px 0 0; }
 
+/* Verwaltung: Chatbot, Anfragen aus dem Kontaktformular (Karten aus js/admin.js) */
+.anfragen { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.anfrage { padding: 18px 20px; border-left: 4px solid var(--nachtblau); border-radius: 18px; background: var(--weiss); box-shadow: var(--schatten); }
+.anfrage.ist-erledigt { border-left-color: var(--linie); }
+.anfrage-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.anfrage-titel { margin: 0; color: var(--nachtblau); font-size: 1rem; }
+.anfrage-status { padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--nacht-tief); font-size: 14px; font-weight: 700; }
+.anfrage.ist-erledigt .anfrage-status { background: var(--hellgrau); color: var(--text); }
+.anfrage-wer { margin: 8px 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+.anfrage-text { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.anfrage-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
+.anfrage-vorschlag { display: grid; gap: 8px; margin-top: 14px; }
+.anfrage-vorschlag label { font-weight: 700; }
+.anfrage-vorschlag textarea { width: 100%; padding: 10px 12px; border: 1px solid #8A9096; border-radius: 12px; font: inherit; color: var(--text); resize: vertical; }
+.anfrage-vorschlag .btn { justify-self: start; }
+.anfrage-leer { padding: 18px 20px; border-radius: 18px; background: var(--weiss); }
+
 /* Datenschutzseite */
 .konto.rechtstext { max-width: 760px; }
 .rechtstext h2 { margin: 40px 0 12px; color: var(--nachtblau); }
