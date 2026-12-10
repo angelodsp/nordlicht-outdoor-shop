@@ -45,6 +45,8 @@ Wissen:
 Bestellungen:
 - <bestellungen> enthält nur die Bestellungen der Person, die gerade angemeldet ist. Nenne nur Bestellungen, die dort stehen.
 - Steht dort "nicht angemeldet", kennst du keine Bestellungen. Sag, dass die Person sich anmelden kann, um ihre Bestellungen im Chat zu sehen, oder biete das Kontaktformular an.
+- Steht dort "angemeldet, keine Bestellungen", ist die Person angemeldet, hat aber keine Bestellungen. Sag genau das.
+- Steht dort "angemeldet, Bestellungen gerade nicht abrufbar", ist die Person angemeldet, aber die Bestellungen ließen sich nicht laden. Biete das Kontaktformular an.
 
 Grenzen:
 - Erfinde nichts. Fehlt eine Angabe, sag ehrlich, dass du es nicht weißt.
@@ -345,7 +347,7 @@ async function wissenLaden(): Promise<Wissen | null> {
 // Zusätzlich der Filter auf die eigene Kunden-ID, denn Admins dürfen laut RLS alle Bestellungen lesen.
 async function bestellungenLaden(nutzer: { id: string; token: string }): Promise<unknown[] | string> {
   const db = oeffentlich(nutzer.token);
-  if (!db) return "nicht verfügbar";
+  if (!db) return "angemeldet, Bestellungen gerade nicht abrufbar";
   try {
     const { data, error } = await db.from("orders")
       .select("id, status, created_at, shipping_cents, total_cents, order_items(quantity, unit_price_cents, products(name))")
@@ -354,9 +356,9 @@ async function bestellungenLaden(nutzer: { id: string; token: string }): Promise
       .limit(MAX_BESTELLUNGEN);
     if (error || !Array.isArray(data)) {
       console.error("Bestellungen nicht geladen:", error?.message ?? "unerwartetes Format");
-      return "nicht verfügbar";
+      return "angemeldet, Bestellungen gerade nicht abrufbar";
     }
-    if (data.length === 0) return "keine Bestellungen";
+    if (data.length === 0) return "angemeldet, keine Bestellungen";
     return data.map((b) => ({
       bestellnummer: b.id,
       datum: DATUM.format(new Date(b.created_at)),
@@ -371,7 +373,7 @@ async function bestellungenLaden(nutzer: { id: string; token: string }): Promise
     }));
   } catch (fehler) {
     console.error("Bestellungen nicht geladen:", fehler);
-    return "nicht verfügbar";
+    return "angemeldet, Bestellungen gerade nicht abrufbar";
   }
 }
 
