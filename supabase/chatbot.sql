@@ -191,8 +191,8 @@ select
   (select coalesce(sum(m.kosten_usd), 0) from monat m)                                       as kosten_monat_usd,
   round(
     (select coalesce(sum(m.kosten_usd), 0) from monat m)
-    / greatest(extract(epoch from now() - g.monat_beginn) / 86400, 1)
-    * (extract(epoch from g.monat_ende - g.monat_beginn) / 86400),
+    / greatest(extract(epoch from now() - g.monat_beginn)::numeric / 86400, 1)
+    * (extract(epoch from g.monat_ende - g.monat_beginn)::numeric / 86400),
     6)                                                                                       as hochrechnung_monat_usd,
   (select count(*) from gespraeche)                                                          as gespraeche_monat,
   (select coalesce(round(avg(kosten_usd), 8), 0) from gespraeche)                           as kosten_je_gespraech_usd,
